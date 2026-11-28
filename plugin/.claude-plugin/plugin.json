@@ -1,6 +1,6 @@
 {
   "name": "publish-check",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Veröffentlichungscheck für Software: Subagenten recherchieren Best Practices je Prüfbereich zu festen Checklisten, prüfen das Projekt dagegen, gegenprüfen die Befunde und erstellen eine Mängelliste.",
   "license": "MIT",
   "author": {
@@ -9,7 +9,15 @@
   },
   "homepage": "https://github.com/expositions/publish-check",
   "repository": "https://github.com/expositions/publish-check",
-  "keywords": ["release", "checklist", "audit", "license", "security", "accessibility", "privacy"],
+  "keywords": [
+    "release",
+    "checklist",
+    "audit",
+    "license",
+    "security",
+    "accessibility",
+    "privacy"
+  ],
   "mcpServers": {
     "pc": {
       "command": "node",
