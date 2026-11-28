@@ -13,6 +13,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { homeDir } from '../server/portfile.mjs';
+import { nodeVersionProblem } from '../server/validate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SHIPPED = path.join(ROOT, 'checklisten');
@@ -371,13 +372,18 @@ AUFTRAG: Prüfe die Software im Ordner ${ziel} gegen die Checkliste „${a.titel
 Checkliste: ${p.liste}
 Inventar (Dateien, Manifeste, Lizenzen der Abhängigkeiten): ${p.inventar}
 
-${quick ? `SCHNELL-CHECK: ${quickNote} Arbeite zügig: höchstens etwa 20 Tool-Aufrufe, keine Zusatzbefunde außer kritischen.\n\n` : ''}Regeln:
+${quick ? `SCHNELL-CHECK: ${quickNote} Arbeite zügig: höchstens etwa 20 Tool-Aufrufe, keine Zusatzbefunde außer kritischen und denen aus den Pflichtprüfungen.\n\n` : ''}Regeln:
 - Bewerte JEDEN ${quick ? 'genannten ' : ''}Checklistenpunkt genau einmal (gleiche id). status: erfuellt | mangel | unklar (nicht entscheidbar mit den verfügbaren Mitteln) | nicht_anwendbar.
 - Belege jeden Mangel mit Datei (relativ zu ${ziel}), Zeile und kurzem Auszug. Keine Behauptung ohne Beleg. Lies die Dateien tatsächlich; rate nicht.
 - Du darfst prüfende Befehle ausführen (z. B. node --check, vorhandene Tests, npm ls, git log, grep), aber: nichts im Zielordner verändern, nichts installieren, keine Server oder lang laufenden Prozesse starten, keine Netzwerkzugriffe außer lesend auf öffentliche Doku, Befehle mit Zeitlimit (≤ 60 s).
 - Schreibe ausschließlich die Ergebnisdatei unten.
 - Mängel, die die Checkliste nicht abdeckt, aber für diesen Bereich klar relevant sind, kommen in "zusatzbefunde" (höchstens 8, nur mit Beleg).
 - Sei streng, aber fair: „mangel“ nur, wenn der Beleg den Verstoß wirklich zeigt.
+
+Pflichtprüfungen unabhängig von der Checkliste (auch im Schnell-Check):
+- Datenflüsse nachverfolgen: Wohin gehen Nutzerdaten? Auch über Umgebungsvariablen (HTTP_PROXY/HTTPS_PROXY, Basis-URLs), Standardverhalten von Bibliotheken und Logs.
+- Zerstörerische oder irreversible Operationen (Löschen, Überschreiben, expunge/close, rm, DROP, force): Können sie fremde oder nur markierte Daten treffen?
+- Funde dazu gehören als Zusatzbefunde mit Beleg (Datei, Zeile, Auszug) in die Ergebnisdatei.
 
 Schreibe das Ergebnis als JSON nach:
 ${p.befund}
@@ -609,6 +615,8 @@ export function initRun(o) {
 }
 
 function main() {
+  const nodeProblem = nodeVersionProblem();
+  if (nodeProblem) { console.error(`Fehler: ${nodeProblem}`); process.exit(1); }
   const [cmd, ...rest] = process.argv.slice(2);
   const o = args(rest);
   try {
