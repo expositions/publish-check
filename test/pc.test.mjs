@@ -154,6 +154,7 @@ test('promptFor: Schnellmodus nennt nur kritische/hohe Punkte; ohne Checkliste k
   const liste = JSON.parse(fs.readFileSync(path.join(out, 'checklisten', 'lizenzen.json'), 'utf8'));
   const quick = liste.punkte.filter((x) => ['kritisch', 'hoch'].includes(x.schwere)).map((x) => x.id);
   assert.match(p, new RegExp(`Bewerte NUR diese Punkte \\(Schwere kritisch/hoch\\): ${quick.join(', ')}\\.`));
+  assert.match(p, /Pflichtprüfungen unabhängig von der Checkliste[\s\S]*HTTP_PROXY[\s\S]*expunge\/close/);
   assert.match(pc.promptFor('recherche', 'Energieverbrauch', out), /Prüfbereich „Energieverbrauch“/);
   assert.throws(() => pc.promptFor('pruefung', 'Energieverbrauch', out), /noch keine Checkliste/);
   // freshly researched checklist without critical/high points → all points are rated

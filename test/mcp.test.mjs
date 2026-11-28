@@ -36,6 +36,9 @@ test('MCP-Server: Handshake, Werkzeuge, Port-Datei 0600, sauberes Beenden', asyn
     assert.match(status, /Live-Oberfläche: http:\/\/localhost:\d+\/\?t=[0-9a-f]{48}/);
     const next = JSON.parse((await call('tools/call', { name: 'pc_next', arguments: { wait_seconds: 0 } })).result.content[0].text);
     assert.equal(next.status, 'idle');
+    const invalid = await call('tools/call', { name: 'pc_start', arguments: { ziel: project, modus: 'turbo' } });
+    assert.equal(invalid.result.isError, true);
+    assert.match(invalid.result.content[0].text, /Ungültige Eingabe: „modus“ muss einer dieser Werte sein/);
     const bad = await call('tools/call', { name: 'pc_done', arguments: { task_id: 'gibtsnicht' } });
     assert.equal(bad.result.isError, true);
     assert.equal((await call('quatsch')).error.code, -32601);

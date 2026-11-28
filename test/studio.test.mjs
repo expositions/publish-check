@@ -318,4 +318,25 @@ test('resolveFile bleibt im Ergebnisordner', () => {
   assert.equal(studio.resolveFile('gibtsnicht/inventar.md'), null);
 });
 
+test('Merken der Checkliste scheitert: Hinweis an der Stufe statt stillem Verschlucken', () => {
+  const { dir, studio } = setup();
+  const run = studio.start({ ziel: dir, bereiche: ['Kinderschutz'], modus: 'schnell' });
+  const [t] = studio.nextTasks();
+  const pt = (i) => ({ id: `KIN-0${i}`, kriterium: 'Altersfreigabe ist angegeben', warum: 'Pflicht in Stores.', pruefung: 'README und Store-Texte lesen.', schwere: 'mittel', quellen: ['Q1'] });
+  writeJson(path.join(out(dir), 'checklisten', 'kinderschutz.json'), { bereich: 'kinderschutz', titel: 'Kinderschutz', stand: '2026-01-01', quellen: [{ id: 'Q1', titel: 'Q', url: 'https://example.org' }], punkte: [1, 2, 3, 4, 5].map(pt) });
+  const home = process.env.PUBLISH_CHECK_HOME;
+  const blocker = path.join(TMP, 'kein-ordner');
+  fs.writeFileSync(blocker, 'x');
+  process.env.PUBLISH_CHECK_HOME = blocker; // library folder cannot be created below a file
+  const origWrite = process.stderr.write;
+  let stderr = '';
+  process.stderr.write = (c) => { stderr += c; return true; };
+  try { assert.match(studio.done(t.task_id), /gespeichert/); } finally { process.stderr.write = origWrite; process.env.PUBLISH_CHECK_HOME = home; }
+  const st = run.bereiche[0].stufen.recherche;
+  assert.equal(st.status, 'fertig');
+  assert.match(st.hinweis, /nicht in der Bibliothek gemerkt/);
+  assert.match(stderr, /nicht in der Bibliothek gemerkt/);
+  assert.equal(run.bereiche[0].checkliste.punkte, 5, 'der Lauf geht trotzdem weiter');
+});
+
 test('Stufen-Konstante', () => assert.deepEqual(STAGES, ['recherche', 'pruefung', 'gegenpruefung']));
