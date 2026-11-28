@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>publish-check · Veröffentlichungscheck</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="runs" aria-labelledby="runsTitle">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="13"/><path d="M10 16.5l4 4 8-9"/></svg>
+      <div><h1>publish-check</h1><span id="conn" role="status">verbinde …</span></div>
+    </div>
+    <h2 id="runsTitle">Prüfläufe</h2>
+    <ul id="runList"></ul>
+  </aside>
+
+  <main>
+    <div class="auth" id="auth" role="alert" hidden>
+      Diese Seite braucht den Zugangsschlüssel des Servers. Öffne sie über Claude Code neu: <code>/publish-check:pruefen oberfläche</code> – die Adresse mit <code>?t=…</code> steht dort.
+    </div>
+    <form class="new" id="newForm" aria-labelledby="newTitle" novalidate>
+      <h2 id="newTitle" class="sr-only">Neuen Check starten</h2>
+      <div class="row">
+        <label class="ziel" for="ziel">Was soll geprüft werden? (Ordner)
+          <input id="ziel" name="ziel" placeholder="/Pfad/zum/Projekt" autocomplete="off" spellcheck="false" aria-describedby="zielHint">
+          <small id="zielHint" class="muted">Absoluter Pfad, z. B. /Users/du/Code/projekt oder C:\Code\projekt</small>
+        </label>
+        <fieldset class="mode">
+          <legend class="sr-only">Modus</legend>
+          <label><input type="radio" name="modus" value="schnell" checked><span><b>Schnell</b><small>nur kritische &amp; hohe Punkte · wenige Minuten</small></span></label>
+          <label><input type="radio" name="modus" value="gruendlich"><span><b>Gründlich</b><small>alle Punkte · Gegenprüfung aller Mängel</small></span></label>
+        </fieldset>
+      </div>
+      <fieldset class="areas"><legend>Bereiche <span class="muted">(gedrückt = wird geprüft)</span></legend>
+        <div id="areaChips" role="group" aria-label="Bereiche"></div>
+        <span class="extra">
+          <label for="extraArea" class="sr-only">Eigener Bereich</label>
+          <input id="extraArea" placeholder="eigener Bereich, z. B. Jugendschutz" autocomplete="off">
+          <button type="button" id="extraAdd">Hinzufügen</button>
+        </span>
+      </fieldset>
+      <p class="muted cost">Die Prüfung läuft über dein Claude-Code-Konto und verbraucht Nutzungskontingent bzw. API-Guthaben – gründlich deutlich mehr als schnell.</p>
+      <div class="row end">
+        <label class="neu"><input type="checkbox" id="neu"> Checklisten neu recherchieren</label>
+        <span id="dispatch" class="dispatch"></span>
+        <button class="primary" id="startBtn" type="submit">Check starten</button>
+      </div>
+    </form>
+
+    <section class="run" id="run" aria-label="Ausgewählter Prüflauf"></section>
+  </main>
+
+  <aside class="findings" aria-labelledby="findTitle">
+    <header><h2 id="findTitle">Mängel</h2><div class="sevfilter" id="sevFilter" role="group" aria-label="Nach Schwere filtern"></div></header>
+    <div id="findingList" class="finding-list"></div>
+  </aside>
+</div>
+
+<dialog class="drawer" id="drawer" aria-labelledby="dTitle">
+  <header><div><div class="muted" id="dSub"></div><h2 id="dTitle"></h2></div><button type="button" class="ghost close" id="dClose" aria-label="Verlauf schließen">✕</button></header>
+  <div class="dactions" id="dActions"></div>
+  <div class="log" id="dLog" role="log" aria-label="Verlauf des Subagenten" tabindex="0"></div>
+  <form class="say" id="dSay" hidden>
+    <label for="dSayText" class="sr-only">Hinweis an den Agenten</label>
+    <input id="dSayText" placeholder="Hinweis an den Agenten (nach seinem nächsten Tool-Aufruf zugestellt) …" maxlength="4000">
+    <button class="primary" type="submit">Senden</button>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="announce" role="status" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
