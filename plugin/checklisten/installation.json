@@ -1,0 +1,205 @@
+{
+  "bereich": "installation",
+  "titel": "Installierbarkeit & Dokumentation",
+  "stand": "2026-11-28",
+  "geltungsbereich": "Öffentlich veröffentlichte Software (Open-Source-Repositories, Tools, Plugins, Bibliotheken, kleine Apps), die Dritte selbst installieren, bauen oder nutzen sollen.",
+  "quellen": [
+    { "id": "Q1", "titel": "OpenSSF Best Practices Badge – Kriterien (Dokumentation, Build, Changelog, Versionierung, Beitrag, Lizenz)", "url": "https://www.bestpractices.dev/en/criteria/0" },
+    { "id": "Q2", "titel": "Keep a Changelog 1.1.0", "url": "https://keepachangelog.com/en/1.1.0/" },
+    { "id": "Q3", "titel": "Semantic Versioning 2.0.0", "url": "https://semver.org/" },
+    { "id": "Q4", "titel": "GitHub Docs – Setting guidelines for repository contributors (CONTRIBUTING)", "url": "https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/setting-guidelines-for-repository-contributors" },
+    { "id": "Q5", "titel": "GitHub Docs – Ignoring files (.gitignore)", "url": "https://docs.github.com/en/get-started/git-basics/ignoring-files" },
+    { "id": "Q6", "titel": "GitHub Docs – About READMEs", "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" },
+    { "id": "Q7", "titel": "Open Source Guides – Starting an Open Source Project", "url": "https://opensource.guide/starting-a-project/" },
+    { "id": "Q8", "titel": "Reproducible Builds – Documentation", "url": "https://reproducible-builds.org/docs/" },
+    { "id": "Q9", "titel": "GitHub Docs – Adding a security policy to your repository", "url": "https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository" },
+    { "id": "Q10", "titel": "Python Packaging User Guide – Writing your pyproject.toml", "url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/" },
+    { "id": "Q11", "titel": "The Twelve-Factor App – III. Config", "url": "https://12factor.net/config" }
+  ],
+  "punkte": [
+    {
+      "id": "INS-01",
+      "kriterium": "Im Wurzelverzeichnis existiert eine README, die erklärt, was die Software tut, wozu sie nützt und wie man damit beginnt.",
+      "warum": "Ohne README können Dritte nicht beurteilen, ob und wie sie die Software nutzen können; sie ist die erste Anlaufstelle.",
+      "pruefung": "Wurzelverzeichnis auf README(.md/.rst/.txt) prüfen; lesen und feststellen, ob Zweck, Nutzen und Einstieg (Installation, erstes Beispiel) enthalten sind. Platzhaltertexte aus Templates zählen als Verstoß.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q6", "Q7"]
+    },
+    {
+      "id": "INS-02",
+      "kriterium": "Alle Voraussetzungen (Laufzeit/Sprache, Betriebssystem-Pakete, externe Programme, Konten/API-Schlüssel, Hardware) sind an einer Stelle aufgelistet.",
+      "warum": "Unausgesprochene Abhängigkeiten führen zu Fehlschlägen bei der Installation und zu Frust bei Neulingen.",
+      "pruefung": "Im Code und in Skripten nach Aufrufen externer Programme (z. B. ffmpeg, git, docker), Imports und Umgebungsvariablen suchen und mit der in README/Install-Doku genannten Voraussetzungsliste abgleichen. Jede nicht genannte Abhängigkeit ist ein Fund.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q6"]
+    },
+    {
+      "id": "INS-03",
+      "kriterium": "Für Laufzeit und Abhängigkeiten sind unterstützte Versionen (Mindest-, ggf. Höchstversion) angegeben und maschinenlesbar im Projekt hinterlegt.",
+      "warum": "Ohne Versionsangaben läuft die Software je nach Umgebung unvorhersehbar oder gar nicht.",
+      "pruefung": "Manifest prüfen (z. B. pyproject.toml requires-python, package.json engines, go.mod, Cargo.toml rust-version, .tool-versions) und mit der Dokumentation vergleichen. Prüfen, dass beide übereinstimmen und die Versionen tatsächlich getestet wurden (CI-Matrix).",
+      "schwere": "mittel",
+      "quellen": ["Q10", "Q1"]
+    },
+    {
+      "id": "INS-04",
+      "kriterium": "Unterstützte und nicht unterstützte Plattformen (Betriebssysteme, Architekturen, ggf. Browser) sind dokumentiert.",
+      "warum": "Nutzer müssen vor der Installation wissen, ob die Software auf ihrem System funktioniert.",
+      "pruefung": "README/Doku nach Plattformangaben durchsuchen. Code auf plattformspezifische Annahmen prüfen (Pfadtrenner, Shell-Skripte, macOS-/Linux-only-Befehle, hartkodierte Pfade) und abgleichen. Widersprüche oder fehlende Angaben sind ein Fund.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q6"]
+    },
+    {
+      "id": "INS-05",
+      "kriterium": "Es gibt eine schrittweise Installationsanleitung, mit der sich die Software auf einem frischen System ohne Vorwissen und ohne undokumentierte Schritte installieren lässt.",
+      "warum": "Installation von null ist der häufigste Abbruchpunkt; fehlende Schritte machen die Software faktisch unbrauchbar.",
+      "pruefung": "Repository in ein leeres Verzeichnis klonen (idealerweise frischer Container/VM ohne vorhandene Caches) und die Anleitung wörtlich befolgen. Jede Abweichung, jeder nötige Zusatzbefehl und jede Fehlermeldung wird notiert; die Software muss am Ende startbar sein.",
+      "schwere": "kritisch",
+      "quellen": ["Q1", "Q6", "Q7"]
+    },
+    {
+      "id": "INS-06",
+      "kriterium": "Die dokumentierten Installations- und Befehlszeilen sind kopierbar, vollständig und enthalten keine Platzhalter mit lokalen Pfaden, Nutzernamen oder privaten URLs.",
+      "warum": "Beispiele mit Entwicklerpfaden oder privaten Quellen funktionieren bei Dritten nicht und geben interne Informationen preis.",
+      "pruefung": "Alle Codeblöcke in README und docs/ extrahieren und auf Muster wie /Users/, C:\\Users\\, localhost-Annahmen, interne Hostnamen und nicht existierende Dateien durchsuchen; Befehle in der frischen Umgebung ausführen.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q6"]
+    },
+    {
+      "id": "INS-07",
+      "kriterium": "Abhängigkeiten sind vollständig deklariert und reproduzierbar festgelegt (Manifest plus Lockfile bei Anwendungen bzw. begründete Versionsbereiche bei Bibliotheken).",
+      "warum": "Nicht deklarierte oder frei schwebende Abhängigkeiten führen zu nicht reproduzierbaren Installationen und Fehlern, die nur auf einzelnen Rechnern auftreten.",
+      "pruefung": "Manifest (requirements.txt/pyproject.toml/package.json/Cargo.toml/go.mod) und Lockfile (package-lock.json, poetry.lock, Cargo.lock, uv.lock) prüfen. In einer sauberen Umgebung installieren und nachsehen, dass keine ImportError/Module-not-found-Meldungen auftreten und das Lockfile zum Manifest passt.",
+      "schwere": "hoch",
+      "quellen": ["Q10", "Q8", "Q1"]
+    },
+    {
+      "id": "INS-08",
+      "kriterium": "Das Projekt enthält ein funktionierendes, dokumentiertes Build-/Startverfahren (z. B. Makefile, Skripte, Paketmanager-Befehle), das ohne manuelle Zwischenschritte aus dem Quellcode lauffähige Ergebnisse erzeugt.",
+      "warum": "Ein Build, der nur auf dem Entwicklerrechner klappt, macht den Quelltext für Dritte wertlos.",
+      "pruefung": "In frischer Umgebung die dokumentierten Build- und Teststartbefehle ausführen (z. B. make, npm ci && npm run build, pip install -e . && pytest). Exit-Codes und Ergebnis prüfen; Build darf nicht von nicht eingecheckten Dateien abhängen.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q8"]
+    },
+    {
+      "id": "INS-09",
+      "kriterium": "Alle Konfigurationsoptionen (Konfigurationsdateien, Umgebungsvariablen, Kommandozeilenparameter) sind mit Zweck, Standardwert und Pflichtstatus dokumentiert; eine Beispielkonfiguration (z. B. .env.example) liegt bei.",
+      "warum": "Nutzer können die Software sonst nicht an ihre Umgebung anpassen und raten Einstellungen.",
+      "pruefung": "Code nach Zugriffen auf Umgebungsvariablen und Konfigurationsdateien durchsuchen (getenv, process.env, os.environ, argparse etc.) und mit der Dokumentation vergleichen. Prüfen, dass eine Beispieldatei existiert und alle Pflichtwerte enthält.",
+      "schwere": "mittel",
+      "quellen": ["Q11", "Q1"]
+    },
+    {
+      "id": "INS-10",
+      "kriterium": "Das Repository enthält keine echten Zugangsdaten, Schlüssel oder persönlichen Konfigurationswerte; Konfiguration ist vom Code getrennt und es gibt nur Beispiel- oder Platzhalterwerte.",
+      "warum": "Eingecheckte Geheimnisse sind eine Sicherheitslücke und lassen sich nach der Veröffentlichung nicht mehr zurückholen.",
+      "pruefung": "Dateien wie .env, *.pem, credentials*, config.local.* auf Vorhandensein prüfen (git ls-files). Mit einem Secret-Scanner (z. B. gitleaks oder trufflehog) die gesamte Git-Historie durchsuchen. Faustregel: Das Repo könnte jederzeit ohne Preisgabe von Zugangsdaten öffentlich sein.",
+      "schwere": "kritisch",
+      "quellen": ["Q11", "Q5"]
+    },
+    {
+      "id": "INS-11",
+      "kriterium": "Bei fehlenden Voraussetzungen oder fehlerhafter Konfiguration bricht die Software mit einer verständlichen Fehlermeldung ab, die benennt, was fehlt und wie es behoben wird.",
+      "warum": "Kryptische Stacktraces oder stilles Fehlverhalten machen Fehlersuche für Nutzer unnötig schwer.",
+      "pruefung": "In frischer Umgebung gezielt Voraussetzungen entfernen (benötigtes externes Programm aus dem PATH nehmen, Pflicht-Umgebungsvariable nicht setzen, falsche Laufzeitversion verwenden) und Start versuchen. Meldung muss Ursache und Abhilfe nennen, Exit-Code ungleich 0 sein; kein Absturz mit Rohfehler.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q6"]
+    },
+    {
+      "id": "INS-12",
+      "kriterium": "Eine Deinstallations- bzw. Aufräumanleitung ist vorhanden und nennt alle vom Programm angelegten Dateien, Dienste und Konfigurationen außerhalb des Projektordners.",
+      "warum": "Software, die sich nicht rückstandsfrei entfernen lässt, hinterlässt unbemerkt Daten und Dienste auf Systemen der Nutzer.",
+      "pruefung": "Code und Installationsskripte nach Schreibzugriffen außerhalb des Projektverzeichnisses durchsuchen (Home-Verzeichnis, Cache, Autostart, globale Pakete, Systemdienste). Prüfen, dass Doku diese Orte und die Entfernung nennt; in der Testumgebung Deinstallation durchführen und Rückstände vergleichen.",
+      "schwere": "niedrig",
+      "quellen": ["Q1", "Q6"]
+    },
+    {
+      "id": "INS-13",
+      "kriterium": "Eine Lizenzdatei (LICENSE/COPYING) mit einer eindeutig identifizierbaren, vorzugsweise OSI-anerkannten Lizenz liegt an Standardposition im Repository und stimmt mit den Metadaten überein.",
+      "warum": "Ohne Lizenz dürfen Dritte die Software rechtlich nicht nutzen, ändern oder weitergeben; widersprüchliche Angaben erzeugen Rechtsunsicherheit.",
+      "pruefung": "Wurzelverzeichnis auf LICENSE/COPYING prüfen, Text mit dem Originaltext der benannten Lizenz abgleichen (z. B. SPDX-Identifier). Lizenzfeld im Manifest (z. B. license in pyproject.toml/package.json) und README-Angabe müssen übereinstimmen. Abhängigkeitslizenzen auf Kompatibilität sichten.",
+      "schwere": "kritisch",
+      "quellen": ["Q1", "Q7", "Q10"]
+    },
+    {
+      "id": "INS-14",
+      "kriterium": "Jede veröffentlichte Version trägt eine eindeutige Versionskennung nach SemVer oder CalVer, die im Manifest steht und mit einem Git-Tag übereinstimmt.",
+      "warum": "Ohne eindeutige Versionen können Nutzer Fehler nicht zuordnen und Updates nicht planen.",
+      "pruefung": "Versionsnummer in Manifest bzw. Versionsdatei lesen; git tag --list ausführen und prüfen, dass ein Tag zur Version existiert und dem Format MAJOR.MINOR.PATCH folgt. Bereits veröffentlichte Tags dürfen nicht verschoben werden. Zwischenstände mit Vorabkennung (-alpha, -rc) kennzeichnen.",
+      "schwere": "mittel",
+      "quellen": ["Q3", "Q1", "Q10"]
+    },
+    {
+      "id": "INS-15",
+      "kriterium": "Ein menschenlesbares Changelog (CHANGELOG.md oder Release-Notes) listet pro Version Datum und gruppierte Änderungen, neueste zuerst, und ist kein Roh-Commit-Log.",
+      "warum": "Nutzer müssen vor einem Update erkennen können, was sich ändert und ob Anpassungen nötig sind.",
+      "pruefung": "CHANGELOG-Datei bzw. Releases-Seite lesen: gibt es einen Eintrag für die aktuelle Version mit Datum, Gruppen (Added/Changed/Fixed/Removed/Security) und Hinweis auf Breaking Changes? Mit git log abgleichen, dass wesentliche Änderungen enthalten sind.",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q1"]
+    },
+    {
+      "id": "INS-16",
+      "kriterium": "Die README oder Doku nennt, welche Schnittstellen (CLI, API, Dateiformate, Konfiguration) als stabil gelten, und beschreibt diese in einer Referenz.",
+      "warum": "SemVer ist nur sinnvoll, wenn die öffentliche Schnittstelle definiert ist; Nutzer brauchen eine verlässliche Referenz.",
+      "pruefung": "Vorhandensein einer Referenz (docs/, --help, API-Doku) prüfen; Stichprobe: fünf Befehle, Optionen oder Funktionen aus dem Code mit der Doku vergleichen. --help muss ohne Fehler laufen und Optionen auflisten.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q3"]
+    },
+    {
+      "id": "INS-17",
+      "kriterium": "Die README enthält mindestens ein lauffähiges Nutzungsbeispiel samt erwartetem Ergebnis, das nach der Installation unverändert funktioniert.",
+      "warum": "Ein Beispiel bestätigt die erfolgreiche Installation und zeigt den Kernnutzen schnell.",
+      "pruefung": "Nach der Installation in frischer Umgebung das erste Beispiel der README ausführen und Ausgabe mit der dokumentierten vergleichen. Beispiele müssen ohne zusätzliche, nicht dokumentierte Dateien laufen.",
+      "schwere": "hoch",
+      "quellen": ["Q6", "Q7"]
+    },
+    {
+      "id": "INS-18",
+      "kriterium": "Eine CONTRIBUTING-Datei erklärt, wie man Fehler meldet, Änderungen einreicht, die Entwicklungsumgebung einrichtet und Tests ausführt; die README verlinkt darauf (oder nennt, dass keine Beiträge angenommen werden).",
+      "warum": "Klare Beitragshinweise senken die Hürde für Mitwirkende und reduzieren unpassende Einreichungen.",
+      "pruefung": "CONTRIBUTING.md im Wurzelverzeichnis, in .github/ oder docs/ suchen; auf Abschnitte zu Issues, Pull Requests, Entwicklungsumgebung, Teststart und Anforderungen an Beiträge prüfen; Befehle zum Testlauf ausführen. Link aus der README prüfen.",
+      "schwere": "niedrig",
+      "quellen": ["Q4", "Q7", "Q1"]
+    },
+    {
+      "id": "INS-19",
+      "kriterium": "Es gibt einen dokumentierten Weg, Sicherheitslücken vertraulich zu melden (SECURITY.md oder gleichwertig), inklusive unterstützter Versionen.",
+      "warum": "Ohne Meldeweg landen Schwachstellen öffentlich in Issues oder bleiben unentdeckt.",
+      "pruefung": "SECURITY.md im Wurzelverzeichnis, .github/ oder docs/ prüfen; Kontaktweg (E-Mail, private Meldefunktion) und Angabe unterstützter Versionen muss vorhanden und erreichbar sein.",
+      "schwere": "niedrig",
+      "quellen": ["Q9", "Q1"]
+    },
+    {
+      "id": "INS-20",
+      "kriterium": "Eine versionierte .gitignore im Wurzelverzeichnis schließt Build-Ausgaben, Abhängigkeitsordner, Caches, virtuelle Umgebungen und Editor-/OS-Dateien aus.",
+      "warum": "Fehlende Ignore-Regeln führen dazu, dass Artefakte und persönliche Dateien versehentlich veröffentlicht werden.",
+      "pruefung": ".gitignore lesen und mit passender Vorlage (github/gitignore) für die verwendete Sprache vergleichen. Danach git status --ignored und git ls-files prüfen, dass nichts Ungewolltes (z. B. .DS_Store, node_modules, __pycache__, .idea) verfolgt wird.",
+      "schwere": "mittel",
+      "quellen": ["Q5"]
+    },
+    {
+      "id": "INS-21",
+      "kriterium": "Im Repository sind keine Build-Artefakte, Binärdateien, Archive oder generierten Ausgaben versioniert, die sich aus dem Quellcode erzeugen lassen.",
+      "warum": "Eingecheckte Artefakte blähen das Repository auf, veralten und lassen sich nicht auf ihre Herkunft prüfen.",
+      "pruefung": "git ls-files auf Verzeichnisse wie dist/, build/, target/, out/, node_modules/, *.pyc, *.exe, *.zip, *.dmg sowie große Dateien (git ls-files -z | xargs -0 du -h | sort -h | tail) prüfen; Ausnahmen (z. B. Testdaten, Medien-Beispiele) müssen begründet und dokumentiert sein.",
+      "schwere": "mittel",
+      "quellen": ["Q5", "Q8"]
+    },
+    {
+      "id": "INS-22",
+      "kriterium": "Das Repository enthält keine persönlichen oder maschinenspezifischen Dateien (lokale Pfade, IDE-Einstellungen, Logs, Datenbanken, private Notizen oder Arbeitsdaten).",
+      "warum": "Solche Dateien geben private Informationen preis und verwirren Dritte.",
+      "pruefung": "git ls-files durchsehen und Dateiinhalte per Textsuche auf absolute Heimatverzeichnisse, Nutzernamen, E-Mail-Adressen und interne Hostnamen prüfen; Logs, *.sqlite, .vscode/, .idea/ und Scratch-Dateien identifizieren.",
+      "schwere": "hoch",
+      "quellen": ["Q5", "Q11"]
+    },
+    {
+      "id": "INS-23",
+      "kriterium": "Links und Verweise in README und Dokumentation sind gültig, und Dateinamen/Pfade in der Doku existieren tatsächlich im Repository.",
+      "warum": "Tote Links und falsche Pfade untergraben das Vertrauen und blockieren Nutzer an entscheidenden Stellen.",
+      "pruefung": "Alle Markdown-Links per Linkchecker (z. B. lychee oder markdown-link-check) prüfen; relative Links und in der Doku genannte Dateien/Skripte per ls gegen den Repository-Stand abgleichen.",
+      "schwere": "niedrig",
+      "quellen": ["Q6", "Q1"]
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "bereich": "datenschutz",
+  "titel": "Datenschutz",
+  "stand": "2026-11-28",
+  "geltungsbereich": "Für Open-Source-Repositories, Tools, Plugins, Bibliotheken und kleine Apps, die personenbezogene Daten verarbeiten, an Dritte (auch KI-Dienste) übermitteln, protokollieren oder Telemetrie senden könnten.",
+  "quellen": [
+    { "id": "Q1", "titel": "Art. 25 DSGVO - Datenschutz durch Technikgestaltung und Voreinstellungen", "url": "https://gdpr-info.eu/art-25-gdpr/" },
+    { "id": "Q2", "titel": "Art. 5 DSGVO - Grundsätze für die Verarbeitung personenbezogener Daten", "url": "https://gdpr-info.eu/art-5-gdpr/" },
+    { "id": "Q3", "titel": "Art. 13 DSGVO - Informationspflicht bei Erhebung beim Betroffenen", "url": "https://gdpr-info.eu/art-13-gdpr/" },
+    { "id": "Q4", "titel": "OWASP Logging Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" },
+    { "id": "Q5", "titel": "Homebrew Analytics (Beispiel für transparente Opt-out-Telemetrie)", "url": "https://docs.brew.sh/Analytics" },
+    { "id": "Q6", "titel": "Art. 44 DSGVO - Allgemeine Grundsätze der Datenübermittlung in Drittländer", "url": "https://gdpr-info.eu/art-44-gdpr/" },
+    { "id": "Q7", "titel": "Art. 28 DSGVO - Auftragsverarbeiter", "url": "https://gdpr-info.eu/art-28-gdpr/" },
+    { "id": "Q8", "titel": "EDPB Guidelines 2/2023 on Technical Scope of Art. 5(3) ePrivacy Directive (v2.0)", "url": "https://edpb.europa.eu:443/system/files/2024-10/edpb_guidelines_202302_technical_scope_art_53_eprivacydirective_v2_en_0.pdf" },
+    { "id": "Q9", "titel": "EDPB Opinion 28/2024 on data protection aspects of AI models", "url": "https://edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf" },
+    { "id": "Q10", "titel": "OWASP Secrets Management Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
+    { "id": "Q11", "titel": "GitHub Docs - About secret scanning", "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning" }
+  ],
+  "punkte": [
+    {
+      "id": "DSG-01",
+      "kriterium": "Das Repository enthält eine Datenschutz-Dokumentation (z. B. PRIVACY.md oder README-Abschnitt), die benennt, welche personenbezogenen Daten die Software verarbeitet, oder ausdrücklich erklärt, dass keine verarbeitet werden.",
+      "warum": "Transparenz ist ein Grundprinzip der DSGVO; Nutzende und Betreibende können ohne diese Angabe nicht beurteilen, was passiert.",
+      "pruefung": "README, PRIVACY.md, docs/ lesen. Prüfen, ob Datenkategorien (Eingaben, Konten, IP-Adressen, Dateien, Gerätekennungen) aufgelistet oder explizit ausgeschlossen sind. Stichprobe: Code nach Datenerhebung durchsuchen (Formulare, Uploads, Logins) und mit der Doku abgleichen.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q3"]
+    },
+    {
+      "id": "DSG-02",
+      "kriterium": "Für jede Verarbeitung personenbezogener Daten ist ein konkreter Zweck dokumentiert, und die Daten werden nur zu diesem Zweck genutzt.",
+      "warum": "Zweckbindung und Rechtmäßigkeit sind Voraussetzung jeder Verarbeitung nach Art. 5 DSGVO.",
+      "pruefung": "Datenfluss im Code nachverfolgen (Erhebung, Speicherung, Weitergabe) und je Fluss den dokumentierten Zweck suchen. Flüsse ohne dokumentierten Zweck oder mit Zweckänderung (z. B. Eingaben nachträglich für Analyse) als Befund werten.",
+      "schwere": "hoch",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "DSG-03",
+      "kriterium": "Die Software erhebt nur Daten, die für die dokumentierte Funktion erforderlich sind (Datensparsamkeit), und optionale Datenerhebung ist standardmäßig aus.",
+      "warum": "Datenminimierung und datenschutzfreundliche Voreinstellungen verlangen Art. 5 und Art. 25 DSGVO.",
+      "pruefung": "Datenmodelle, Formulare, API-Payloads und Konfigurationsstandards lesen. Prüfen, ob Felder wie E-Mail, Name, Standort, Geräte-ID wirklich nötig sind und ob Standardwerte in config/Defaults optionale Erhebung deaktivieren.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "DSG-04",
+      "kriterium": "Telemetrie, Analytics und Absturzberichte sind entweder nicht vorhanden oder standardmäßig deaktiviert bzw. erst nach sichtbarem Hinweis mit Widerspruchsmöglichkeit aktiv, bevor das erste Ereignis gesendet wird.",
+      "warum": "Heimliches Senden von Nutzungsdaten verstößt gegen Transparenz und kann nach ePrivacy-Recht eine Einwilligung erfordern.",
+      "pruefung": "Code und Abhängigkeiten nach Telemetrie durchsuchen (z. B. rg -i 'telemetry|analytics|sentry|posthog|segment|mixpanel|track|beacon'). Prüfen, ob beim ersten Start ein Hinweis erscheint und der Standardzustand aus bzw. opt-in/vorab-informiert ist.",
+      "schwere": "kritisch",
+      "quellen": ["Q1", "Q5", "Q8"]
+    },
+    {
+      "id": "DSG-05",
+      "kriterium": "Telemetrie lässt sich mit einer einzigen dokumentierten Einstellung (Konfigurationsoption, CLI-Befehl oder Umgebungsvariable) vollständig abschalten, und die Einstellung wird tatsächlich im Code beachtet.",
+      "warum": "Ein wirksames Opt-out ist Teil guter Praxis und erlaubt datenschutzbewusste oder regulierte Umgebungen.",
+      "pruefung": "Dokumentierte Abschaltoption in README/Doku suchen, dann im Code prüfen, dass jede Sendestelle diese Option abfragt. Falls möglich, mit Option und Netzwerkmitschnitt oder gemocktem Endpunkt verifizieren, dass nichts gesendet wird.",
+      "schwere": "hoch",
+      "quellen": ["Q5"]
+    },
+    {
+      "id": "DSG-06",
+      "kriterium": "Die Doku beschreibt Telemetrie-Inhalte abschließend (gesendete Felder, Empfänger, Übertragungsweg, Aufbewahrungsdauer), und der Code sendet nicht mehr als beschrieben.",
+      "warum": "Nutzende können nur dann informiert entscheiden, wenn Inhalt und Speicherdauer nachvollziehbar sind; Abweichungen zwischen Doku und Code sind Fehlinformation.",
+      "pruefung": "Telemetrie-Payload im Code (Felder, Serialisierung) mit der Doku vergleichen. Prüfen, dass keine Nutzer-ID, IP-Adresse, Dateiinhalte, Pfade, Hostnamen oder Freitexteingaben enthalten sind, sofern nicht dokumentiert. Übertragung nur per HTTPS.",
+      "schwere": "hoch",
+      "quellen": ["Q3", "Q5"]
+    },
+    {
+      "id": "DSG-07",
+      "kriterium": "Jede Übermittlung von Nutzerdaten an externe Dienste (APIs, SaaS, CDNs, Fonts, Tracker) ist in der Doku mit Empfänger und Zweck aufgeführt.",
+      "warum": "Empfänger gehören zu den Pflichtinformationen nach Art. 13 DSGVO; unbekannte Weitergaben sind ein Rechtsrisiko.",
+      "pruefung": "Alle ausgehenden Verbindungen inventarisieren: URLs, Hostnamen und SDK-Initialisierungen im Code, HTML-Templates (externe script/link/img-Quellen), Dependency-Manifeste. Jeden Host gegen die Doku abgleichen.",
+      "schwere": "hoch",
+      "quellen": ["Q3"]
+    },
+    {
+      "id": "DSG-08",
+      "kriterium": "Sendet die Software Nutzereingaben, Dateien oder Kontext an einen KI-Dienst (LLM-API, Cloud-Modell), ist dies in der Doku klar benannt (Anbieter, gesendete Datenarten, Zweck), und es erfolgt erst nach bewusster Aktion oder Konfiguration der Nutzenden.",
+      "warum": "Die Weitergabe an KI-Anbieter ist eine Übermittlung an Empfänger und kann sensible Inhalte offenlegen; die EDPB betont Rechtsgrundlage, Notwendigkeit und Interessenabwägung bei KI-Verarbeitung.",
+      "pruefung": "Nach SDKs und Endpunkten bekannter KI-Anbieter suchen (openai, anthropic, gemini, azure, huggingface, ollama-Remote). Prüfen, was in Prompts eingeht (Dateiinhalte, Pfade, Nutzerdaten), ob ein Hinweis in UI/Doku besteht und ob die Funktion standardmäßig inaktiv ist.",
+      "schwere": "kritisch",
+      "quellen": ["Q3", "Q9"]
+    },
+    {
+      "id": "DSG-09",
+      "kriterium": "Vor dem Senden an KI-Dienste oder Dritte werden Daten auf das Nötige reduziert oder entfernt (z. B. Schwärzung von Namen, Tokens, Pfaden), und lokale Alternativen oder ein Abschalten sind möglich.",
+      "warum": "Datensparsamkeit begrenzt Schaden bei Weitergabe und Abfluss und folgt dem Prinzip der Datenminimierung.",
+      "pruefung": "Code der Prompt- oder Payload-Erstellung lesen: Wird nur das nötige Feld gesendet oder ganze Objekte, Dateien, Umgebungsvariablen? Gibt es Filter oder Redaction? Gibt es eine Konfigurationsoption für lokales Modell oder Deaktivierung?",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q2", "Q9"]
+    },
+    {
+      "id": "DSG-10",
+      "kriterium": "Die Doku weist darauf hin, dass für externe Dienstleister, die im Auftrag personenbezogene Daten verarbeiten, ein Auftragsverarbeitungsvertrag (AVV/DPA) nötig ist bzw. von den Betreibenden abzuschließen ist, und nennt Links zu den Anbieter-Bedingungen.",
+      "warum": "Art. 28 DSGVO verlangt einen Vertrag mit Auftragsverarbeitern; Betreibende der Software müssen wissen, dass sie dies regeln müssen.",
+      "pruefung": "README/PRIVACY.md auf Hinweis zu AVV/DPA und Anbieter-Links für jeden in DSG-07/DSG-08 gefundenen Dienstleister prüfen. Bei reiner Bibliothek ohne eigene Dienste: Hinweis, dass die Verantwortung bei Anwendern liegt.",
+      "schwere": "mittel",
+      "quellen": ["Q7"]
+    },
+    {
+      "id": "DSG-11",
+      "kriterium": "Wenn Daten an Dienste außerhalb der EU/des EWR gehen können (z. B. US-Anbieter, Standard-API-Endpunkte), wird dies dokumentiert, samt Hinweis auf Region-Auswahl, Angemessenheitsbeschluss oder Garantien, soweit bekannt.",
+      "warum": "Drittlandübermittlungen unterliegen Kapitel V DSGVO und sind Pflichtinformation nach Art. 13.",
+      "pruefung": "Standardendpunkte und Regionen in Konfiguration/Code lesen. Prüfen, ob die Doku Standort der Empfänger nennt und konfigurierbare EU-Endpunkte erwähnt.",
+      "schwere": "mittel",
+      "quellen": ["Q3", "Q6"]
+    },
+    {
+      "id": "DSG-12",
+      "kriterium": "Speicherorte persönlicher Daten (Dateien, Datenbank, Cache, Browser-Storage, Cloud) sind dokumentiert, und lokale Daten liegen in nutzerüblichen, nicht weltlesbaren Verzeichnissen mit restriktiven Dateirechten.",
+      "warum": "Integrität und Vertraulichkeit sowie Transparenz verlangen, dass klar ist, wo Daten liegen und wer Zugriff hat.",
+      "pruefung": "Code nach Schreibzugriffen suchen (open/write, localStorage, IndexedDB, SQLite, Cache-Pfade). Pfade und Rechte (z. B. chmod/umask, 0600) prüfen, Standardordner (XDG/AppData) statt /tmp oder Repo-Verzeichnis. Mit Doku abgleichen.",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q1"]
+    },
+    {
+      "id": "DSG-13",
+      "kriterium": "Für gespeicherte personenbezogene Daten gibt es eine dokumentierte Aufbewahrungsdauer oder Löschregel, und der Code setzt sie um (automatische Bereinigung oder dokumentierter Löschbefehl).",
+      "warum": "Speicherbegrenzung ist ein DSGVO-Grundsatz; die Speicherdauer gehört zu den Pflichtinformationen.",
+      "pruefung": "Doku nach Aufbewahrung/Retention/Löschung durchsuchen. Im Code TTL, Cleanup-Jobs, Rotation oder Löschfunktionen suchen. Daten ohne Ablauf und ohne Löschweg als Befund werten.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q3", "Q4"]
+    },
+    {
+      "id": "DSG-14",
+      "kriterium": "Nutzende können ihre gespeicherten personenbezogenen Daten einsehen, exportieren und löschen (oder die Doku nennt einen klaren Weg dafür), soweit die Software Daten persistent speichert.",
+      "warum": "Auskunfts-, Löschungs- und Portabilitätsrechte müssen praktisch erfüllbar sein.",
+      "pruefung": "Nach Export-, Lösch- und Reset-Funktionen oder Befehlen suchen (CLI-Flags, API-Endpunkte, UI). Prüfen, ob Löschung auch Caches, Backups und abgeleitete Daten umfasst oder die Doku Grenzen nennt.",
+      "schwere": "mittel",
+      "quellen": ["Q3"]
+    },
+    {
+      "id": "DSG-15",
+      "kriterium": "Logs enthalten keine Passwörter, Tokens, Session-IDs, Schlüssel, Verbindungszeichenfolgen oder unnötigen personenbezogenen Daten; wo nötig, sind Werte maskiert oder pseudonymisiert.",
+      "warum": "Logs werden oft weitergegeben (Bugreports, Issues) und sind eine häufige Quelle für Datenabfluss.",
+      "pruefung": "Alle Logging-Aufrufe durchsehen (rg -i 'log|print|console\\.|debug' mit Fokus auf Request-/Auth-/Fehlerpfade). Prüfen, dass keine Header, Bodys, Credentials oder vollständigen Nutzerobjekte ausgegeben werden. Beispiel-Logausgabe im Lauf kontrollieren.",
+      "schwere": "hoch",
+      "quellen": ["Q4"]
+    },
+    {
+      "id": "DSG-16",
+      "kriterium": "Logdateien haben eine Rotation oder Begrenzung, ein dokumentiertes Aufbewahrungsende, und der Detailgrad (Debug) ist standardmäßig auf ein datensparsames Niveau gesetzt.",
+      "warum": "Unbegrenzte Logs verletzen Speicherbegrenzung und vergrößern die Angriffsfläche; Debug-Logs enthalten häufig mehr Daten.",
+      "pruefung": "Logging-Konfiguration lesen (Level, Handler, Rotation, Pfad). Standardlevel prüfen (nicht DEBUG/TRACE), Rotation/Max-Größe/Alter und Doku zur Löschung suchen.",
+      "schwere": "niedrig",
+      "quellen": ["Q4", "Q2"]
+    },
+    {
+      "id": "DSG-17",
+      "kriterium": "Fehler- und Absturzberichte, die extern gesendet oder zum Posten in Issues vorgesehen sind, enthalten keine Nutzerinhalte oder Zugangsdaten, und die Doku warnt vor dem Teilen sensibler Daten.",
+      "warum": "Bugreport-Vorlagen und automatische Reporter leiten oft ungeprüft Pfade, Konfigurationen und Inhalte weiter.",
+      "pruefung": "Issue-Templates (.github/ISSUE_TEMPLATE), Crash-Reporter-Code und Diagnosebefehle (z. B. 'doctor', 'debug-info') lesen. Prüfen, ob Umgebungsvariablen, Pfade mit Benutzernamen oder Konfigurationswerte ungefiltert ausgegeben werden und ob ein Warnhinweis existiert.",
+      "schwere": "mittel",
+      "quellen": ["Q4", "Q3"]
+    },
+    {
+      "id": "DSG-18",
+      "kriterium": "Das Repository und seine Git-Historie enthalten keine echten personenbezogenen Daten (Testdaten mit realen Namen, E-Mails, Kundendaten, Dumps) und keine eingecheckten Secrets.",
+      "warum": "Einmal veröffentlichte Daten sind kaum zurückzuholen; geleakte Zugangsdaten und Personendaten sind ein Rechts- und Sicherheitsrisiko.",
+      "pruefung": "Secret-Scanner über die gesamte Historie laufen lassen (z. B. gitleaks detect, trufflehog git file://.). Fixtures, Seeds, Beispiel- und Exportdateien, .env-Dateien auf echte Daten prüfen; Beispielwerte sollten klar synthetisch sein (example.com).",
+      "schwere": "kritisch",
+      "quellen": ["Q10", "Q11", "Q2"]
+    },
+    {
+      "id": "DSG-19",
+      "kriterium": "Zugangsdaten und API-Schlüssel werden aus Umgebung oder Secret-Speicher geladen, nicht aus dem Quellcode, und eine Vorlage (.env.example) mit Platzhaltern ersetzt echte Konfigurationsdateien, die per .gitignore ausgeschlossen sind.",
+      "warum": "Hartkodierte Secrets ermöglichen Missbrauch und Zugriff auf Nutzerdaten bei Dritten.",
+      "pruefung": "rg nach Mustern wie 'api[_-]?key|secret|token|password' im Code; .gitignore auf .env und Schlüsseldateien prüfen; .env.example auf Platzhalter prüfen. Bei Fund: Schlüssel als kompromittiert behandeln und rotieren.",
+      "schwere": "kritisch",
+      "quellen": ["Q10", "Q11"]
+    },
+    {
+      "id": "DSG-20",
+      "kriterium": "Personenbezogene Daten werden bei Übertragung per TLS geschützt und sensible Daten bei Speicherung angemessen gesichert (Verschlüsselung oder Zugriffsbeschränkung), ohne Klartext-HTTP-Endpunkte als Standard.",
+      "warum": "Integrität und Vertraulichkeit (Art. 5 Abs. 1 lit. f) verlangen angemessene technische Schutzmaßnahmen.",
+      "pruefung": "Im Code und in der Konfiguration nach 'http://' (außer localhost), deaktivierter Zertifikatsprüfung (verify=False, rejectUnauthorized: false) und Klartext-Speicherung sensibler Felder suchen. Standardkonfiguration auf sichere Verbindungen prüfen.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q4"]
+    },
+    {
+      "id": "DSG-21",
+      "kriterium": "Die Software setzt keine Cookies, Fingerprints, lokalen Kennungen oder ähnliche Tracking-Mechanismen auf Endgeräten ein, außer sie sind für die ausdrücklich gewünschte Funktion notwendig oder die Nutzenden haben eingewilligt.",
+      "warum": "Das Speichern von oder der Zugriff auf Informationen im Endgerät fällt unter Art. 5 Abs. 3 ePrivacy-Richtlinie, auch bei Techniken jenseits von Cookies.",
+      "pruefung": "Code und Templates nach Cookie-Setzung, localStorage/sessionStorage, Gerätekennungen (UUID-Persistenz, Fingerprinting) durchsuchen. Prüfen, ob jede Kennung funktional notwendig ist oder eine Einwilligungsabfrage besteht und dokumentiert ist.",
+      "schwere": "hoch",
+      "quellen": ["Q8"]
+    },
+    {
+      "id": "DSG-22",
+      "kriterium": "Die Doku nennt eine Kontaktstelle für Datenschutzanfragen und Meldungen (Verantwortliche bzw. Betreiber, E-Mail oder SECURITY/PRIVACY-Kontakt) und ordnet klar zu, wer Verantwortlicher ist (Projekt oder Betreibende der Instanz).",
+      "warum": "Kontaktangaben und klare Rollen gehören zu den Pflichtinformationen und ermöglichen Betroffenen die Ausübung ihrer Rechte.",
+      "pruefung": "README, PRIVACY.md, SECURITY.md, CONTRIBUTING.md auf Kontaktadresse und Rollenbeschreibung prüfen. Bei Software, die Betreibende selbst hosten, auf Hinweis zur Verantwortlichkeit der Betreibenden achten.",
+      "schwere": "niedrig",
+      "quellen": ["Q3"]
+    },
+    {
+      "id": "DSG-23",
+      "kriterium": "Bei Apps und Diensten mit Endnutzenden steht der Datenschutzhinweis dort, wo Daten erhoben werden (z. B. UI, Installationsausgabe, Store-Eintrag) und enthält Zweck, Empfänger, Speicherdauer, Betroffenenrechte und Beschwerderecht.",
+      "warum": "Art. 13 DSGVO verlangt die Information zum Zeitpunkt der Erhebung, nicht nur in einer versteckten Datei.",
+      "pruefung": "UI-Texte, Onboarding, Footer, Installations- und CLI-Ausgabe nach Verlinkung zum Datenschutzhinweis prüfen. Hinweistext gegen die Pflichtangaben aus Art. 13 abgleichen. Für reine Bibliotheken oder Tools ohne Datenerhebung als nicht anwendbar vermerken.",
+      "schwere": "hoch",
+      "quellen": ["Q3"]
+    }
+  ]
+}

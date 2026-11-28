@@ -1,0 +1,212 @@
+{
+  "bereich": "barrierefreiheit",
+  "titel": "Barrierefreiheit",
+  "stand": "2026-11-28",
+  "geltungsbereich": "Open-Source-Repositories, Tools, Plugins, Bibliotheken und kleine Apps mit Web-Oberfläche, Kommandozeilenausgabe, Dokumentation oder Medieninhalten.",
+  "quellen": [
+    { "id": "Q1", "titel": "W3C WAI: What's New in WCAG 2.2", "url": "https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/" },
+    { "id": "Q2", "titel": "W3C WAI: How to Meet WCAG 2.2 (Quick Reference)", "url": "https://www.w3.org/WAI/WCAG22/quickref/" },
+    { "id": "Q3", "titel": "Command Line Interface Guidelines (clig.dev)", "url": "https://clig.dev/" },
+    { "id": "Q4", "titel": "NO_COLOR: Informal Standard", "url": "https://no-color.org/" },
+    { "id": "Q5", "titel": "W3C WAI ARIA Authoring Practices Guide: Read Me First", "url": "https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/" },
+    { "id": "Q6", "titel": "MDN: prefers-reduced-motion", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion" },
+    { "id": "Q7", "titel": "W3C WAI: Understanding SC 1.2.2 Captions (Prerecorded)", "url": "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html" },
+    { "id": "Q8", "titel": "GitHub Blog: 5 tips for making your GitHub profile page accessible", "url": "https://github.blog/developer-skills/github/5-tips-for-making-your-github-profile-page-accessible/" },
+    { "id": "Q9", "titel": "Taylor Wessing: Key EU Accessibility Act exemptions and the challenges they pose", "url": "https://www.taylorwessing.com/en/interface/2025/accessibility/key-eu-accessibility-act-exemptions-and-the-challenges-they-pose" },
+    { "id": "Q10", "titel": "Siteimprove: The European Accessibility Act FAQ", "url": "https://siteimprove.com/en/blog/the-european-accessibility-act-frequently-asked-questions/" }
+  ],
+  "punkte": [
+    {
+      "id": "BFR-01",
+      "kriterium": "Das Repository nennt ein Konformitätsziel für Barrierefreiheit (z. B. WCAG 2.2 Level AA) und dokumentiert bekannte Lücken.",
+      "warum": "Ohne erklärtes Ziel und offene Lückenliste können Nutzende und Prüfende die Eignung nicht einschätzen. Für Produkte, die an Verbraucher im EU-Markt gehen, gilt seit 28.06.2025 der European Accessibility Act; Kleinstunternehmen sind bei Produkten nicht pauschal ausgenommen.",
+      "pruefung": "README, docs/ und ACCESSIBILITY.md nach Abschnitt zu Barrierefreiheit durchsuchen (grep -ril 'accessib\\|barrierefrei\\|WCAG' .). Prüfen, ob Zielstufe und bekannte Einschränkungen genannt sind. Bei kommerziellem Angebot im EU-Markt zusätzlich prüfen, ob eine Konformitätsaussage vorhanden ist.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q9", "Q10"]
+    },
+    {
+      "id": "BFR-02",
+      "kriterium": "Es gibt einen benannten Weg, Barrieren zu melden (Issue-Vorlage, Kontaktadresse oder Hinweis in SECURITY/CONTRIBUTING/README).",
+      "warum": "Betroffene können Hindernisse nur beheben lassen, wenn sie diese melden können; fehlt der Kanal, bleiben Barrieren unentdeckt.",
+      "pruefung": "Unter .github/ISSUE_TEMPLATE, CONTRIBUTING.md und README nach einem Hinweis oder einer Vorlage für Barrierefreiheitsprobleme suchen.",
+      "schwere": "niedrig",
+      "quellen": ["Q1", "Q10"]
+    },
+    {
+      "id": "BFR-03",
+      "kriterium": "Alle Funktionen der Web-Oberfläche sind per Tastatur bedienbar; interaktive Elemente sind echte Buttons, Links oder Formularelemente oder haben vollständiges Tastaturverhalten.",
+      "warum": "Wer keine Maus nutzen kann, ist sonst von Funktionen ausgeschlossen (WCAG 2.1.1, Level A).",
+      "pruefung": "Quelltext nach onclick/@click auf div/span ohne role, tabindex und Key-Handler durchsuchen (grep -rnE '<(div|span)[^>]*(onclick|@click|v-on:click)'). Oberfläche starten und komplett mit Tab, Shift+Tab, Enter, Leertaste und Pfeiltasten durchbedienen.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q5"]
+    },
+    {
+      "id": "BFR-04",
+      "kriterium": "Es gibt keine Tastaturfalle: Fokus lässt sich aus jedem Element, Dialog und eingebetteten Widget wieder herausbewegen.",
+      "warum": "Eine Tastaturfalle macht die Anwendung für Tastaturnutzende unbrauchbar (WCAG 2.1.2, Level A).",
+      "pruefung": "Alle Modale, Menüs, Editoren und Iframes mit der Tastatur betreten und per Tab/Escape verlassen. Fokus-Management-Code (focus(), Focus-Trap-Bibliotheken) lesen und prüfen, dass Escape oder ein Schließen-Button erreichbar ist.",
+      "schwere": "hoch",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BFR-05",
+      "kriterium": "Der Tastaturfokus ist stets sichtbar; CSS entfernt den Fokusrahmen nicht ersatzlos.",
+      "warum": "Ohne sichtbaren Fokus ist unklar, wo man sich befindet (WCAG 2.4.7, Level AA).",
+      "pruefung": "CSS nach 'outline: none', 'outline: 0' und ':focus {' durchsuchen (grep -rnE 'outline:\\s*(none|0)'). Jeder Treffer braucht einen gleichwertigen :focus-visible-Stil. Zusätzlich im Browser per Tab prüfen.",
+      "schwere": "hoch",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BFR-06",
+      "kriterium": "Fokussierte Elemente werden nicht vollständig durch fixierte Kopfzeilen, Cookie-Banner, Chat-Widgets oder andere Overlays verdeckt.",
+      "warum": "Neues WCAG-2.2-Kriterium 2.4.11 (AA): Tastaturnutzende verlieren sonst den Fokus aus dem Blick.",
+      "pruefung": "CSS nach position: fixed/sticky durchsuchen. Per Tab durch die Seite laufen und prüfen, ob fokussierte Elemente unter fixen Leisten verschwinden; ggf. scroll-padding-top setzen.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "BFR-07",
+      "kriterium": "Text hat einen Kontrast von mindestens 4,5:1 (großer Text 3:1), Bedienelemente und aussagekräftige Grafiken mindestens 3:1.",
+      "warum": "Schwacher Kontrast macht Inhalte für Menschen mit Sehbehinderung unlesbar (WCAG 1.4.3 und 1.4.11, AA).",
+      "pruefung": "Farbvariablen und Themes (CSS, Tailwind-Konfiguration, Design-Tokens) lesen und Farbpaare mit einem Kontrastrechner prüfen. Alternativ axe-core, Lighthouse oder pa11y gegen die laufende Oberfläche ausführen; dunkles und helles Theme getrennt prüfen.",
+      "schwere": "hoch",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BFR-08",
+      "kriterium": "Informationen werden nicht allein über Farbe vermittelt (Fehler, Status, Diagramme haben zusätzlich Text, Symbol oder Muster).",
+      "warum": "Farbenblinde Nutzende können rein farbcodierte Zustände nicht unterscheiden (WCAG 1.4.1).",
+      "pruefung": "Fehler-, Erfolgs- und Statusdarstellungen in Komponenten und Diagrammen ansehen. Oberfläche im Graustufen- oder Farbsehschwäche-Emulationsmodus der Browser-Entwicklertools prüfen.",
+      "schwere": "mittel",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BFR-09",
+      "kriterium": "Informative Bilder und Icons haben einen sinnvollen Alternativtext, dekorative sind per leerem alt oder aria-hidden ausgeblendet.",
+      "warum": "Screenreader-Nutzende erhalten sonst keine Information oder Dateinamen als Rauschen (WCAG 1.1.1, Level A).",
+      "pruefung": "Nach <img ohne alt und nach Icon-only-Buttons ohne Text oder aria-label suchen (grep -rnE '<img(?![^>]*alt=)' mit -P). Automatisierten Test (axe-core, eslint-plugin-jsx-a11y, vue-a11y) laufen lassen; Qualität der Texte stichprobenartig lesen.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q8"]
+    },
+    {
+      "id": "BFR-10",
+      "kriterium": "Die Seite nutzt semantisches HTML: Sprache im html-Element gesetzt, Landmarks, geordnete Überschriften, echte Listen und Tabellen, beschriftete Formularfelder.",
+      "warum": "Hilfstechnologien navigieren über Struktur; fehlende Sprachangabe führt zu falscher Aussprache (WCAG 3.1.1, 4.1.2).",
+      "pruefung": "HTML-Vorlagen prüfen auf lang-Attribut, <main>/<nav>, h1 bis h6 ohne Ebenensprung, <label for> oder aria-labelledby für jedes Input. W3C Nu Html Checker oder axe-core ausführen.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q5"]
+    },
+    {
+      "id": "BFR-11",
+      "kriterium": "ARIA wird nur eingesetzt, wenn natives HTML nicht reicht, und jede Rolle hat das dazugehörige Tastaturverhalten und korrekte Zustände.",
+      "warum": "Falsches ARIA verfälscht die Darstellung für Screenreader und ist schädlicher als kein ARIA.",
+      "pruefung": "grep -rnE 'role=|aria-' src/ ausführen. Für jedes role=button/menu/tab/dialog prüfen, ob native Elemente möglich wären und ob Pfeiltasten, Fokusführung sowie aria-expanded/aria-selected dynamisch aktualisiert werden. Muster mit dem APG vergleichen.",
+      "schwere": "mittel",
+      "quellen": ["Q5", "Q2"]
+    },
+    {
+      "id": "BFR-12",
+      "kriterium": "Dynamische Statusmeldungen und Fehler werden Hilfstechnologien mitgeteilt (aria-live, role=status/alert) und Fehler sind dem Feld zugeordnet.",
+      "warum": "Ohne Ankündigung bemerken Screenreader-Nutzende Speichern, Fehler oder Ladezustände nicht (WCAG 4.1.3, 3.3.1).",
+      "pruefung": "Toast-, Validierungs- und Lade-Komponenten lesen; auf aria-live, role=alert/status, aria-describedby und aria-invalid achten. Mit einem Screenreader (VoiceOver, NVDA) ein Formular absichtlich falsch absenden.",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q5"]
+    },
+    {
+      "id": "BFR-13",
+      "kriterium": "Die Oberfläche funktioniert bei 200 % Textvergrößerung und bei 320 CSS-Pixel Breite ohne Verlust von Inhalt oder zweidimensionales Scrollen; Zoom ist nicht gesperrt.",
+      "warum": "Menschen mit Sehbehinderung sind auf Vergrößerung angewiesen (WCAG 1.4.4 und 1.4.10, AA).",
+      "pruefung": "Viewport-Meta-Tag auf user-scalable=no und maximum-scale prüfen (grep -rn 'user-scalable\\|maximum-scale'). Schriftgrößen auf feste px-Höhen prüfen. Im Browser auf 200 % zoomen und Viewport auf 320 px verkleinern.",
+      "schwere": "hoch",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BFR-14",
+      "kriterium": "Klickbare Ziele sind mindestens 24x24 CSS-Pixel groß oder haben ausreichend Abstand, und Funktionen per Ziehen haben eine Alternative ohne Ziehen.",
+      "warum": "Neue WCAG-2.2-Kriterien 2.5.8 und 2.5.7 (AA) verhindern Fehlbedienung bei Tremor oder Touch.",
+      "pruefung": "CSS kleiner Icon-Buttons (width/height/padding) prüfen. Drag-and-Drop-, Slider- und Sortierfunktionen im Code suchen (draggable, onDrag, pointermove) und prüfen, ob Tasten- oder Klickalternativen existieren.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "BFR-15",
+      "kriterium": "Animationen und Bewegung respektieren prefers-reduced-motion; automatisch startende, länger als 5 Sekunden laufende Bewegung ist pausierbar.",
+      "warum": "Große Bewegungen können bei Vestibularstörungen Unwohlsein auslösen (WCAG 2.2.2 und 2.3.3).",
+      "pruefung": "CSS und JS nach animation, transition, scroll-behavior: smooth, Autoplay und Karussells durchsuchen (grep -rn 'animation\\|transition\\|autoplay'). Prüfen, dass eine @media (prefers-reduced-motion: reduce)-Regel Bewegung ersetzt oder abschaltet und ein Pausenknopf existiert. Im Betriebssystem Bewegung reduzieren und testen.",
+      "schwere": "mittel",
+      "quellen": ["Q6", "Q2"]
+    },
+    {
+      "id": "BFR-16",
+      "kriterium": "Aufgezeichnete Videos mit Ton, auch Demos und Screencasts, haben synchronisierte Untertitel, und rein visuelle Inhalte haben eine Textalternative oder Transkript.",
+      "warum": "Gehörlose und schwerhörige Menschen verpassen sonst den Inhalt (WCAG 1.2.2, Level A).",
+      "pruefung": "Repository nach Mediendateien und Einbettungen suchen (find . -name '*.mp4' -o -name '*.webm'; grep -rn '<video\\|<audio\\|youtube'). Für jedes <video> ein <track kind=\"captions\"> bzw. Untertiteldatei (.vtt/.srt) bestätigen, für Audio ein Transkript.",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q7"]
+    },
+    {
+      "id": "BFR-17",
+      "kriterium": "Anmeldung und Eingaben erfordern keine kognitiven Tests: Einfügen in Passwortfelder ist erlaubt (kein Block von Paste/Passwortmanagern), und bereits eingegebene Daten müssen nicht erneut eingegeben werden.",
+      "warum": "WCAG 2.2 verlangt zugängliche Authentifizierung (3.3.8, AA) und keine redundante Eingabe (3.3.7, A).",
+      "pruefung": "Login-Formulare prüfen: autocomplete-Attribute (username, current-password) vorhanden, kein onpaste=\"return false\", keine CAPTCHA ohne Alternative. Mehrstufige Formulare auf wiederholte Abfragen gleicher Daten prüfen.",
+      "schwere": "niedrig",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BFR-18",
+      "kriterium": "Automatisierte Barrierefreiheitstests (z. B. axe-core, pa11y, Lighthouse, jsx-a11y-Lint) laufen in CI oder sind dokumentiert, und der letzte Lauf ist fehlerfrei oder Ausnahmen sind begründet.",
+      "warum": "Automatisierung fängt einen Teil der Regressionen früh ab; sie ersetzt aber nicht manuelle Tests mit Tastatur und Screenreader.",
+      "pruefung": ".github/workflows, package.json und Lint-Konfigurationen nach a11y-Werkzeugen durchsuchen; Testbefehl lokal ausführen und Ergebnis lesen. Prüfen, dass in der Doku ein manueller Test mit Tastatur/Screenreader erwähnt ist.",
+      "schwere": "niedrig",
+      "quellen": ["Q2", "Q5"]
+    },
+    {
+      "id": "BFR-19",
+      "kriterium": "Die CLI deaktiviert Farbe, wenn NO_COLOR gesetzt (nicht leer) ist, TERM=dumb gilt, die Ausgabe kein TTY ist oder --no-color übergeben wurde.",
+      "warum": "Farbige Escape-Sequenzen stören Screenreader, Braille-Zeilen, Logs und Nutzende mit Kontrastbedarf.",
+      "pruefung": "Quelltext nach NO_COLOR, isatty/isTTY, TERM und --no-color durchsuchen. Ausführen: NO_COLOR=1 ./tool <befehl> | cat -v und prüfen, dass kein ^[[ erscheint; ebenso mit Umleitung in Datei.",
+      "schwere": "mittel",
+      "quellen": ["Q3", "Q4"]
+    },
+    {
+      "id": "BFR-20",
+      "kriterium": "Bedeutung in der CLI-Ausgabe hängt nicht an Farbe, Symbolen oder Layout allein; Status steht als Text (z. B. 'Fehler:', 'OK'), und es gibt --plain oder --json für stabile, linear lesbare Ausgabe.",
+      "warum": "Screenreader lesen Box-Zeichen und Emojis umständlich oder gar nicht; Tabellen mit Zierlinien sind schlecht navigierbar.",
+      "pruefung": "Ausgabe wichtiger Befehle (--help, Fehler, Erfolg) ansehen: Status auch ohne Farbe verständlich? Prüfen, ob --plain/--json existiert (grep im Argument-Parser) und ob ASCII-Fallback für Rahmen/Spinner vorhanden ist.",
+      "schwere": "mittel",
+      "quellen": ["Q3"]
+    },
+    {
+      "id": "BFR-21",
+      "kriterium": "Animierte Spinner und Fortschrittsbalken der CLI erscheinen nur bei TTY-Ausgabe; Fehlermeldungen gehen nach stderr und erklären Ursache und Abhilfe in Klartext.",
+      "warum": "Dauerndes Neuzeichnen überflutet Screenreader und CI-Logs; verständliche Fehlertexte sind Grundlage für Bedienbarkeit.",
+      "pruefung": "Spinner- und Progress-Code lesen und auf TTY-Prüfung achten. Ausführen: ./tool <befehl> 2>err.txt | cat und prüfen, dass keine Animationszeichen im Output stehen und err.txt lesbare Fehlertexte enthält. Interaktive Prompts nur bei TTY-stdin.",
+      "schwere": "niedrig",
+      "quellen": ["Q3"]
+    },
+    {
+      "id": "BFR-22",
+      "kriterium": "Die Dokumentation (README, docs/) nutzt eine geordnete Überschriftenhierarchie ohne übersprungene Ebenen, Listen und Tabellen als echtes Markdown/HTML und aussagekräftige Linktexte statt 'hier' oder 'mehr'.",
+      "warum": "Screenreader-Nutzende navigieren Dokumente über Überschriften und Linklisten; generische Linktexte sind dort bedeutungslos.",
+      "pruefung": "markdownlint ausführen (Regeln MD001, MD025, MD036). Mit grep -rniE '\\[(hier|here|click here|mehr|more|link)\\]\\(' nach generischen Linktexten suchen. Fettschrift als Überschriftenersatz suchen.",
+      "schwere": "niedrig",
+      "quellen": ["Q8", "Q2"]
+    },
+    {
+      "id": "BFR-23",
+      "kriterium": "Bilder, Screenshots und Diagramme in der Dokumentation haben Alternativtext, der den Inhalt beschreibt, und Informationen aus Screenshots, Terminal-Aufnahmen und GIFs stehen zusätzlich als Text.",
+      "warum": "Rein bildliche Anleitungen schließen blinde Nutzende aus (WCAG 1.1.1); GIFs und Terminal-Aufnahmen bewegen sich zudem unkontrollierbar.",
+      "pruefung": "grep -rnE '!\\[\\]\\(' und '<img' ohne alt in *.md/*.html suchen; Alt-Texte nicht mit 'Bild von' beginnen lassen. Prüfen, dass Befehle und Ausgaben als Codeblock im Text vorhanden sind und animierte GIFs eine Textalternative haben.",
+      "schwere": "mittel",
+      "quellen": ["Q8", "Q2"]
+    },
+    {
+      "id": "BFR-24",
+      "kriterium": "Die Dokumentation und Oberfläche geben ihre Sprache an und sind in klarer, einfacher Sprache verfasst; Abkürzungen werden beim ersten Auftreten erklärt.",
+      "warum": "Gut verständliche Texte helfen Menschen mit Lernschwierigkeiten und Nicht-Muttersprachlern; die Sprachangabe sorgt für korrekte Sprachausgabe.",
+      "pruefung": "README und Hauptdokumente stichprobenartig lesen: Sätze kurz, Fachbegriffe erklärt, Abkürzungen aufgelöst. Bei HTML-Dokumentation lang-Attribut prüfen (Mehrsprachigkeit: lang pro Abschnitt).",
+      "schwere": "niedrig",
+      "quellen": ["Q2", "Q8"]
+    }
+  ]
+}

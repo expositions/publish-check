@@ -1,0 +1,195 @@
+{
+  "bereich": "bedienung",
+  "titel": "Verständliche Bedienung",
+  "stand": "2026-11-28",
+  "geltungsbereich": "Für veröffentlichte Software mit Benutzerschnittstelle oder Dokumentation (Open-Source-Repositories, Kommandozeilen-Tools, Plugins, Bibliotheken, kleine Web- und Desktop-Apps).",
+  "quellen": [
+    { "id": "Q1", "titel": "Nielsen Norman Group: 10 Usability Heuristics for User Interface Design", "url": "https://www.nngroup.com/articles/ten-usability-heuristics/" },
+    { "id": "Q2", "titel": "Command Line Interface Guidelines (clig.dev)", "url": "https://clig.dev/" },
+    { "id": "Q3", "titel": "GitHub Docs: About READMEs", "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" },
+    { "id": "Q4", "titel": "W3C WCAG 2.2: Understanding Guideline 3.1 Readable", "url": "https://www.w3.org/WAI/WCAG22/Understanding/readable.html" },
+    { "id": "Q5", "titel": "W3C WCAG 2.2: Understanding SC 3.3.3 Error Suggestion", "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html" },
+    { "id": "Q6", "titel": "Google Developer Documentation Style Guide: Highlights", "url": "https://developers.google.com/style/highlights" },
+    { "id": "Q7", "titel": "Digital.gov: Plain language", "url": "https://digital.gov/guides/plain-language" },
+    { "id": "Q8", "titel": "Diátaxis: A systematic approach to technical documentation", "url": "https://diataxis.fr/" },
+    { "id": "Q9", "titel": "OpenSSF Best Practices Badge: Criteria", "url": "https://www.bestpractices.dev/en/criteria/0" }
+  ],
+  "punkte": [
+    {
+      "id": "BED-01",
+      "kriterium": "Die README erklärt in den ersten Absätzen, was die Software tut, welches Problem sie löst und für wen sie gedacht ist.",
+      "warum": "Wer den Zweck nicht binnen Sekunden versteht, wendet sich ab oder nutzt das Werkzeug falsch.",
+      "pruefung": "README.md öffnen und nur den Anfang lesen. Prüfen, ob Zweck, Zielgruppe und Problem ohne Vorwissen und ohne Sprung zu anderen Seiten erkennbar sind.",
+      "schwere": "hoch",
+      "quellen": ["Q3", "Q9"]
+    },
+    {
+      "id": "BED-02",
+      "kriterium": "Es gibt eine Schnellstart-Anleitung mit nummerierten Schritten, die von Installation bis zum ersten sichtbaren Ergebnis führt und Voraussetzungen nennt.",
+      "warum": "Neulinge brauchen einen konkreten, kurzen Weg zum Erfolgserlebnis; fehlende Voraussetzungen führen zu Abbrüchen.",
+      "pruefung": "Die Schritte in einer frischen Umgebung (neues Verzeichnis, Container oder VM) exakt nachvollziehen. Prüfen, ob jeder Befehl funktioniert, Voraussetzungen und Versionen genannt sind und ein erwartetes Ergebnis beschrieben wird.",
+      "schwere": "hoch",
+      "quellen": ["Q3", "Q6", "Q8"]
+    },
+    {
+      "id": "BED-03",
+      "kriterium": "Anleitungen enthalten kopierbare, lauffähige Beispiele mit Beispielausgabe, die vom Einfachen zum Komplexen aufgebaut sind.",
+      "warum": "Beispiele werden häufiger gelesen als Erklärtext und zeigen den üblichen Gebrauch am schnellsten.",
+      "pruefung": "Mindestens zwei Beispiele aus README/Doku ausführen. Prüfen, ob sie ohne Anpassung laufen, ob Ausgabe gezeigt wird und ob das erste Beispiel das einfachste ist.",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q8"]
+    },
+    {
+      "id": "BED-04",
+      "kriterium": "Texte in Oberfläche und Doku sind in einfacher, auf die Zielgruppe zugeschnittener Sprache verfasst: aktive Formulierungen, kurze Sätze, Bedingungen vor Anweisungen, Fachbegriffe und Abkürzungen werden beim ersten Auftreten erklärt.",
+      "warum": "Unnötig komplexe Sprache und unerklärter Jargon schließen Nicht-Experten und Nicht-Muttersprachler aus.",
+      "pruefung": "Stichprobe von README, Hauptdoku und UI-Texten (z. B. i18n-Dateien, Templates) lesen. Auf Passiv-Ketten, Schachtelsätze, unerklärte Abkürzungen und interne Fachwörter achten; ein Glossar oder Erklärung beim ersten Vorkommen erwarten.",
+      "schwere": "mittel",
+      "quellen": ["Q4", "Q6", "Q7", "Q1"]
+    },
+    {
+      "id": "BED-05",
+      "kriterium": "Die Sprache der Oberfläche und der Doku ist eindeutig festgelegt und konsistent; bei mehrsprachigen Angeboten sind keine Mischtexte oder unübersetzte Platzhalter sichtbar.",
+      "warum": "Gemischte Sprachen und Schlüsselnamen statt Text verwirren und wirken unfertig; zudem benötigen Hilfstechniken die Sprachangabe.",
+      "pruefung": "Locale-/i18n-Dateien auf fehlende Schlüssel prüfen, UI in jeder angebotenen Sprache durchklicken, bei Web-UI das lang-Attribut im HTML prüfen. README nennt die Sprache der Doku.",
+      "schwere": "mittel",
+      "quellen": ["Q4"]
+    },
+    {
+      "id": "BED-06",
+      "kriterium": "Für dieselbe Sache wird überall derselbe Begriff verwendet (UI, Doku, Befehle, Fehlermeldungen); ähnliche Bezeichnungen mit unterschiedlicher Bedeutung wie update und upgrade werden vermieden.",
+      "warum": "Wechselnde Begriffe lassen Nutzer verschiedene Funktionen vermuten und erschweren die Suche.",
+      "pruefung": "Zentrale Begriffe (Objekte, Aktionen, Menüpunkte, Befehle) per grep über Code, UI-Texte und Doku sammeln. Prüfen, ob Synonyme für dasselbe Konzept auftauchen oder ob ein Glossar existiert.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q2", "Q6"]
+    },
+    {
+      "id": "BED-07",
+      "kriterium": "Befehle, Optionen und Menüs folgen gängigen Konventionen der Plattform bzw. des Ökosystems (z. B. --help, --version, -q, --force, --dry-run, --json) und verwenden in allen Unterbefehlen gleiche Namen und Formate.",
+      "warum": "Nutzer übertragen Erwartungen aus anderen Programmen; Abweichungen erzeugen Fehlbedienung.",
+      "pruefung": "Hilfe aller Unterbefehle aufrufen und Optionsnamen vergleichen. Prüfen, ob Standardoptionen existieren, gleiche Dinge gleich heißen und Abweichungen dokumentiert sind. Bei GUI/Plugin: Plattform-Konventionen (Tastenkürzel, Menüplatzierung) stichprobenartig prüfen.",
+      "schwere": "niedrig",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "BED-08",
+      "kriterium": "Die eingebaute Hilfe (--help, Hilfeseite oder Tooltip) ist vorhanden, beginnt mit Beispielen und häufigen Optionen und verweist auf ausführliche Doku und einen Supportweg.",
+      "warum": "Hilfe am Ort der Nutzung ist der schnellste Weg aus einer Sackgasse.",
+      "pruefung": "Programm ohne Argumente sowie mit -h/--help (auch bei Unterbefehlen) starten. Prüfen, ob eine kurze Beschreibung, Beispielaufrufe, die wichtigsten Optionen und ein Link zu Doku/Issues erscheinen.",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q1"]
+    },
+    {
+      "id": "BED-09",
+      "kriterium": "Erwartbare Fehler erzeugen verständliche Meldungen in Alltagssprache, die sagen, was schiefging, und einen konkreten Lösungsweg nennen, statt nur Codes oder Stacktraces auszugeben.",
+      "warum": "Ohne Lösungshinweis geben Nutzer auf oder öffnen unnötige Support-Anfragen.",
+      "pruefung": "Typische Fehler absichtlich auslösen: fehlende Datei, fehlende Rechte, ungültige Eingabe, fehlende Konfiguration, kein Netz. Jede Meldung prüfen auf Klartext, Ursache, nächsten Schritt; im Code per grep nach rohen Exceptions in Ausgaben suchen.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q2", "Q5"]
+    },
+    {
+      "id": "BED-10",
+      "kriterium": "Eingaben werden früh validiert, bevor Änderungen vorgenommen werden; bei Fehleingaben wird das betroffene Feld oder Argument benannt und, wo möglich, eine Korrektur vorgeschlagen, ohne sie automatisch auszuführen.",
+      "warum": "Frühe Prüfung verhindert halb ausgeführte Vorgänge, und Korrekturvorschläge sparen Nutzern Zeit.",
+      "pruefung": "Falsche Werte (Tippfehler im Befehl, leere Pflichtfelder, falsches Format) eingeben. Prüfen, dass vor jeder Wirkung abgebrochen wird, die Meldung die Stelle nennt und ein Vorschlag oder erlaubte Werte angezeigt werden.",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q5", "Q1"]
+    },
+    {
+      "id": "BED-11",
+      "kriterium": "Bei unerwarteten Fehlern erhalten Nutzer Hinweise zum Melden (Link zum Issue-Tracker, benötigte Angaben, Debug-Option oder Logdatei), und Fehler gehen auf stderr bzw. an eine gut sichtbare Stelle in der UI.",
+      "warum": "Brauchbare Fehlerberichte entstehen nur, wenn der Meldeweg und die nötigen Informationen offensichtlich sind.",
+      "pruefung": "Einen internen Fehler provozieren oder Code der Fehlerbehandlung lesen. Prüfen, ob Meldeweg, Verbose-/Debug-Modus bzw. Logpfad genannt werden und Fehlerausgaben auf stderr gehen (Befehl mit 2>/dev/null testen). Prüfen, dass ein Issue-Tracker existiert.",
+      "schwere": "niedrig",
+      "quellen": ["Q2", "Q9"]
+    },
+    {
+      "id": "BED-12",
+      "kriterium": "Die Software liefert für alle Vorgänge, die länger als etwa eine Sekunde dauern, eine sichtbare Rückmeldung zum Zustand (Fortschrittsanzeige, Spinner, Statuszeile) und zeigt bei Erfolg eine kurze Bestätigung.",
+      "warum": "Ohne Rückmeldung wirkt das Programm eingefroren und wird abgebrochen oder mehrfach gestartet.",
+      "pruefung": "Langlaufende Aktionen (Installation, Download, Build, Export, Netzwerkzugriff) ausführen und beobachten: erscheint innerhalb von etwa 100 ms bis 1 s eine Reaktion, gibt es Fortschritt oder Aktivitätsanzeige, bei Abschluss eine Erfolgsmeldung? Ausgabe in CI/Pipe prüfen: keine Animationen.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "BED-13",
+      "kriterium": "Vor Aktionen mit Kosten (Geld, API-Kontingent, große Downloads, lange Laufzeit, Rechen- oder Speicherverbrauch) wird der zu erwartende Aufwand angezeigt oder in der Doku genannt, und der Nutzer kann bestätigen oder abbrechen.",
+      "warum": "Unerwartete Kosten oder Ressourcenverbrauch schädigen Nutzer unmittelbar und zerstören Vertrauen.",
+      "pruefung": "Code und Doku nach kostenpflichtigen API-Aufrufen, Cloud-Ressourcen, großen Downloads oder langen Jobs durchsuchen. Prüfen, ob vorher ein Hinweis, eine Schätzung, ein Limit oder eine Bestätigung erscheint und ob README Kosten und Ressourcenbedarf nennt.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "BED-14",
+      "kriterium": "Standardwerte sind so gewählt, dass die häufigste Nutzung ohne Konfiguration funktioniert und sicher ist; Pflichteinstellungen werden interaktiv abgefragt oder mit klarer Anweisung eingefordert.",
+      "warum": "Die meisten Nutzer ändern Voreinstellungen nie; schlechte Defaults erzeugen dauerhaft schlechte oder riskante Ergebnisse.",
+      "pruefung": "Software ohne Konfiguration und ohne Optionen starten. Prüfen, ob sie sinnvoll läuft oder genau sagt, was fehlt. Defaults in Code/Konfigurationsbeispielen lesen und auf riskante Voreinstellungen (destruktiv, offen, kostenpflichtig) achten; in der Doku dokumentierte Defaults mit dem Code abgleichen.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q1"]
+    },
+    {
+      "id": "BED-15",
+      "kriterium": "Alle Eingabeaufforderungen sind abschaltbar oder umgehbar (z. B. --no-input, --yes oder Umgebungsvariablen), damit die Software auch in Skripten und CI nicht hängen bleibt, und fehlende Eingaben führen dort zu einer Fehlermeldung mit der passenden Option.",
+      "warum": "Blockierende Abfragen machen Automatisierung unbrauchbar und wirken wie ein Absturz.",
+      "pruefung": "Das Tool mit geschlossener Standardeingabe (< /dev/null) bzw. in einer CI-Umgebung starten. Prüfen, dass es nicht wartet, sondern mit Hinweis auf die nötige Option endet.",
+      "schwere": "niedrig",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BED-16",
+      "kriterium": "Destruktive oder schwer umkehrbare Aktionen (Löschen, Überschreiben, Veröffentlichen, Migrationen) verlangen eine Bestätigung, die Objekt und Folge benennt, bzw. in Skripten ein ausdrückliches Flag; bei höherem Risiko gibt es eine Vorschau (--dry-run).",
+      "warum": "Versehentlicher Datenverlust ist der schwerste Bedienfehler und oft nicht wiedergutzumachen.",
+      "pruefung": "Code und Doku nach delete/remove/overwrite/reset/drop/force durchsuchen. Jede solche Aktion in einer Testumgebung ausführen: erscheint eine Bestätigung mit Nennung des Betroffenen, ist die sichere Wahl voreingestellt, existiert --dry-run für Massenoperationen?",
+      "schwere": "kritisch",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "BED-17",
+      "kriterium": "Nutzer können laufende Vorgänge jederzeit abbrechen (Abbrechen-Schaltfläche, Strg-C) und erhalten dabei sofort eine Meldung; nach einem Abbruch bleiben keine inkonsistenten Zustände zurück, oder die Software kann sicher neu gestartet werden.",
+      "warum": "Fehlende Ausstiegsmöglichkeiten sind eine Sackgasse; ein Abbruch mit Halbzuständen beschädigt Daten.",
+      "pruefung": "Langlaufende Aktionen starten und mit Strg-C bzw. Abbrechen stoppen, auch während Netzwerkzugriffen. Prüfen: Reaktion in wenigen Sekunden, Hinweis ausgegeben, danach Neustart ohne manuelle Bereinigung möglich. Signalbehandlung im Code lesen.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "BED-18",
+      "kriterium": "Änderungen sind, wo möglich, rückgängig zu machen (Undo, Backup, Papierkorb, Versionsstand), und die Doku beschreibt, wie man Installation, Konfiguration und Daten sauber zurücksetzt oder deinstalliert.",
+      "warum": "Rückgängig-Funktionen senken die Angst vor Fehlern und ersetzen oft störende Bestätigungsdialoge.",
+      "pruefung": "README/Doku nach Abschnitten zu Deinstallation, Reset, Backup oder Rollback durchsuchen. Deinstallation und Zurücksetzen in einer Testumgebung durchführen und prüfen, ob Reste, Konfig- oder Datendateien zurückbleiben, ohne dass darauf hingewiesen wird.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q9"]
+    },
+    {
+      "id": "BED-19",
+      "kriterium": "Die Dokumentation ist nach Nutzerbedürfnissen gegliedert (Einstieg/Tutorial, Anleitungen für Aufgaben, Referenz, Erklärungen) und von der README aus auffindbar verlinkt; die README selbst bleibt kurz.",
+      "warum": "Neulinge und erfahrene Nutzer brauchen unterschiedliche Texte; Vermischung macht jeden Bedarf schwerer erfüllbar.",
+      "pruefung": "Dateistruktur (docs/, Wiki, Webseite) und Inhaltsverzeichnis ansehen. Prüfen, ob Einstieg, Aufgabenanleitungen und Referenz getrennt und von der README erreichbar sind und keine toten Links bestehen (Link-Checker laufen lassen).",
+      "schwere": "niedrig",
+      "quellen": ["Q8", "Q3"]
+    },
+    {
+      "id": "BED-20",
+      "kriterium": "Eine Referenzdokumentation beschreibt vollständig die externe Schnittstelle (Befehle, Optionen, Konfigurationswerte, API-Funktionen) einschließlich Ein- und Ausgaben und Standardwerten.",
+      "warum": "Ohne Referenz müssen Nutzer Verhalten aus dem Quelltext erraten.",
+      "pruefung": "Die Liste der Befehle/Optionen/öffentlichen Funktionen aus dem Code oder der Hilfeausgabe extrahieren und gegen die Dokumentation abgleichen. Auf fehlende oder veraltete Einträge achten.",
+      "schwere": "mittel",
+      "quellen": ["Q9", "Q8"]
+    },
+    {
+      "id": "BED-21",
+      "kriterium": "Es ist klar angegeben, wo Nutzer Hilfe erhalten und Fehler melden können (Issue-Tracker, Diskussionen, Kontakt), und die README nennt die Betreuer.",
+      "warum": "Wer nicht weiß, wohin mit einer Frage, schweigt oder landet an der falschen Stelle.",
+      "pruefung": "README, SUPPORT.md, CONTRIBUTING.md und Repository-Einstellungen prüfen: ist ein Issue-Tracker aktiviert, gibt es Hinweise zu Support und Betreuern, optional Issue-Vorlagen mit verständlichen Feldern?",
+      "schwere": "niedrig",
+      "quellen": ["Q3", "Q9"]
+    },
+    {
+      "id": "BED-22",
+      "kriterium": "Grafische Oberflächen haben beschriftete Bedienelemente (statt nur Icons), Schaltflächen benennen die Aktion (z. B. Löschen statt OK) und Bilder und Screenshots in der Doku haben Alternativtexte.",
+      "warum": "Eindeutige Beschriftung verhindert Fehlbedienung und ist Voraussetzung für Zugänglichkeit.",
+      "pruefung": "UI durchklicken oder Templates/Komponenten lesen: Icon-Buttons ohne Label oder aria-label, generische Buttons wie OK/Ja/Nein bei wichtigen Entscheidungen, Markdown-Bilder ohne Alt-Text (grep nach ![](). Trifft nur bei vorhandener GUI oder Bildern zu.",
+      "schwere": "niedrig",
+      "quellen": ["Q1", "Q6", "Q4"]
+    }
+  ]
+}

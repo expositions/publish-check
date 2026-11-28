@@ -1,0 +1,208 @@
+{
+  "bereich": "lizenzen",
+  "titel": "Lizenzen & Urheberrecht",
+  "stand": "2026-11-28",
+  "geltungsbereich": "Für Open-Source-Repositories, Tools, Plugins, Bibliotheken und kleine Apps, die veröffentlicht oder verteilt werden sollen (Hinweis: keine Rechtsberatung).",
+  "quellen": [
+    { "id": "Q1", "titel": "REUSE Specification 3.3", "url": "https://reuse.software/spec-3.3/" },
+    { "id": "Q2", "titel": "SPDX: Handling License Info", "url": "https://spdx.dev/learn/handling-license-info/" },
+    { "id": "Q3", "titel": "GitHub Docs: Licensing a repository", "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository" },
+    { "id": "Q4", "titel": "OpenSSF Best Practices Badge Criteria", "url": "https://www.bestpractices.dev/en/criteria/0" },
+    { "id": "Q5", "titel": "GitHub Docs: About the dependency graph", "url": "https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-the-dependency-graph" },
+    { "id": "Q6", "titel": "Open Source Initiative: The Open Source Definition", "url": "https://opensource.org/osd" },
+    { "id": "Q7", "titel": "npm Docs: package.json (license)", "url": "https://docs.npmjs.com/cli/v10/configuring-npm/package-json#license" },
+    { "id": "Q8", "titel": "SIL Open Font License FAQ", "url": "https://openfontlicense.org/ofl-faq/" },
+    { "id": "Q9", "titel": "Choose a License: No permission", "url": "https://choosealicense.com/no-permission/" },
+    { "id": "Q10", "titel": "Linux Foundation: Using Open Source Code (Compliance)", "url": "https://www.linuxfoundation.org/resources/open-source-guides/using-open-source-code" },
+    { "id": "Q11", "titel": "GitHub Terms of Service (Content license, API terms)", "url": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service" },
+    { "id": "Q12", "titel": "Apache License 2.0 (NOTICE, Trademarks)", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+    { "id": "Q13", "titel": "USPTO: Trademark search", "url": "https://www.uspto.gov/trademarks/search" },
+    { "id": "Q14", "titel": "Developer Certificate of Origin 1.1", "url": "https://developercertificate.org/" }
+  ],
+  "punkte": [
+    {
+      "id": "LIZ-01",
+      "kriterium": "Das Repository enthält eine Lizenzdatei (LICENSE, LICENSE.md, LICENSE.txt oder COPYING bzw. LICENSES/) im Wurzelverzeichnis mit dem vollständigen Lizenztext.",
+      "warum": "Ohne Lizenz gilt das Urheberrecht mit allen Rechten vorbehalten; Dritte dürfen den Code weder nutzen noch verändern oder weitergeben. Veröffentlichung allein erteilt keine Nutzungsrechte.",
+      "pruefung": "Wurzelverzeichnis auflisten (ls, git ls-files | grep -iE 'licen[sc]e|copying'). Datei öffnen und prüfen, dass der vollständige, unveränderte Standardtext vorliegt, keine Platzhalter wie <year>/<owner> offen sind und der Text zur beabsichtigten Lizenz passt. Falls bewusst keine Lizenz gewählt wurde, muss das sichtbar im README stehen.",
+      "schwere": "kritisch",
+      "quellen": ["Q3", "Q9", "Q4"]
+    },
+    {
+      "id": "LIZ-02",
+      "kriterium": "Die gewählte Lizenz ist eine gängige, OSI-anerkannte Lizenz (bzw. bewusst als proprietär/nicht-offen gekennzeichnet) und passt zum Projektziel (z. B. permissiv vs. Copyleft, Patentklausel).",
+      "warum": "Eigenbau- oder abgewandelte Lizenzen sind rechtlich unklar, werden von Tools nicht erkannt und gelten oft nicht als Open Source. Die Lizenzart bestimmt, wie Dritte das Projekt einbinden dürfen.",
+      "pruefung": "Lizenztext gegen die SPDX-Lizenzliste und die OSI-Liste abgleichen; prüfen, ob GitHub/Licensee die Lizenz erkennt (Repository-Seitenleiste oder API /license). Auf Zusätze wie 'nicht kommerziell' oder 'nicht für Bereich X' achten, die der Open Source Definition widersprechen.",
+      "schwere": "hoch",
+      "quellen": ["Q6", "Q3", "Q4"]
+    },
+    {
+      "id": "LIZ-03",
+      "kriterium": "Die Lizenzdatei enthält genau eine eindeutig erkennbare Lizenz bzw. bei mehreren Lizenzen ist im README oder per REUSE (LICENSES/) klar erklärt, welcher Teil unter welcher Lizenz steht.",
+      "warum": "Mehrere vermischte Lizenztexte in einer Datei verhindern die automatische Erkennung und machen die tatsächlichen Nutzungsbedingungen unklar.",
+      "pruefung": "LICENSE-Datei auf mehrere Lizenztexte prüfen (grep -c 'Permission is hereby granted\\|Apache License\\|GNU'). Bei Mehrfachlizenzen README-Abschnitt 'Lizenz' oder LICENSES/-Ordner mit Dateien pro SPDX-ID kontrollieren.",
+      "schwere": "mittel",
+      "quellen": ["Q3", "Q1"]
+    },
+    {
+      "id": "LIZ-04",
+      "kriterium": "Die Lizenz ist im Repository an Standardorten konsistent deklariert: Paket-Metadaten (z. B. package.json 'license', pyproject.toml, Cargo.toml, pom.xml) nennen einen gültigen SPDX-Ausdruck, der zur Lizenzdatei passt.",
+      "warum": "Paketmanager, Registries und Compliance-Scanner lesen die Metadaten statt der Lizenzdatei; widersprüchliche oder fehlende Angaben führen zu falscher Einstufung. Veraltete Formate gelten als ungültig.",
+      "pruefung": "Manifest öffnen und Lizenzfeld mit der LICENSE-Datei vergleichen. SPDX-Gültigkeit prüfen (z. B. npx spdx-correct / spdx-expression-validate, 'reuse lint' oder Registry-Doku). Bei npm: kein veraltetes Objekt-/'licenses'-Array, nicht 'UNLICENSED' bei beabsichtigter Veröffentlichung, bei privaten Paketen 'private': true.",
+      "schwere": "hoch",
+      "quellen": ["Q7", "Q2", "Q4"]
+    },
+    {
+      "id": "LIZ-05",
+      "kriterium": "Verwendete SPDX-Bezeichner sind gültig (korrekte IDs aus der SPDX-Lizenzliste, bei GNU-Lizenzen '-only' oder '-or-later', Ausdrücke mit AND/OR/WITH korrekt geklammert; Nicht-SPDX-Lizenzen als LicenseRef-...).",
+      "warum": "Ungültige oder mehrdeutige Bezeichner (z. B. 'GPL-3.0' ohne Zusatz, 'Apache2') werden von Tools falsch oder gar nicht ausgewertet und lassen offen, ob spätere Versionen erlaubt sind.",
+      "pruefung": "Alle 'SPDX-License-Identifier'-Zeilen sammeln (grep -rn 'SPDX-License-Identifier' .) und die IDs gegen spdx.org/licenses prüfen; 'reuse lint' ausführen und Fehlermeldungen zu ungültigen Ausdrücken auswerten.",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q1"]
+    },
+    {
+      "id": "LIZ-06",
+      "kriterium": "Eigene Quelldateien tragen maschinenlesbare Lizenz- und Copyright-Angaben (SPDX-License-Identifier und SPDX-FileCopyrightText im Dateikopf oder über REUSE.toml/.license-Dateien), sodass jede Datei lizenzrechtlich abgedeckt ist.",
+      "warum": "Dateikopf-Angaben bleiben bei Kopieren, Vendoring oder Teilen einzelner Dateien erhalten und machen die Lizenz je Datei eindeutig. REUSE verlangt für jede abgedeckte Datei Copyright- und Lizenzinformation.",
+      "pruefung": "'reuse lint' (REUSE-Tool) im Repository ausführen; Ergebnis 'compliant' bzw. Liste der Dateien ohne Angaben prüfen. Stichprobenartig 3–5 Quelldateien öffnen und Kopfzeilen kontrollieren. Für nicht kommentierbare Dateien (Bilder, JSON) auf .license-Dateien oder REUSE.toml-Annotationen achten. Hinweis: Für kleine Projekte ist ein Eintrag im LICENSE/README ausreichend, Dateikopf ist dann Feinschliff.",
+      "schwere": "niedrig",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "LIZ-07",
+      "kriterium": "Es gibt einen korrekten Copyright-Hinweis mit Rechteinhaber:in (Name oder Organisation) und Jahr bzw. Jahresspanne, ohne offene Platzhalter, und die Urheberschaft der Inhalte ist geklärt.",
+      "warum": "Viele Lizenzen (MIT, BSD, Apache) verlangen die Beibehaltung des Copyright-Hinweises; ein falscher oder fehlender Rechteinhaber macht die Lizenzerteilung angreifbar.",
+      "pruefung": "Copyright-Zeile in LICENSE/NOTICE/README suchen (grep -rniE 'copyright|©' LICENSE* README* NOTICE*). Prüfen, dass Name, Jahr stimmen (git log --reverse | erstes Commit-Jahr) und keine Platzhalter wie '[yyyy] [name of copyright owner]' bleiben. Bei Arbeit im Arbeitsauftrag oder für Dritte klären, wer Rechteinhaber ist.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q12", "Q3"]
+    },
+    {
+      "id": "LIZ-08",
+      "kriterium": "Alle direkten Abhängigkeiten sind inventarisiert (Manifest plus Lock-Datei) und ihre Lizenzen sind jeweils bekannt und dokumentiert.",
+      "warum": "Ohne Inventar lassen sich Lizenzpflichten nicht prüfen; ein Verstoß gegen Lizenzbedingungen der Abhängigkeiten ist ein rechtliches Risiko für das eigene Projekt.",
+      "pruefung": "Manifest- und Lock-Dateien lesen (package.json/package-lock.json, requirements.txt/poetry.lock, Cargo.lock, go.mod, pom.xml usw.). Lizenzen auslesen, z. B. 'npx license-checker --summary', 'pip-licenses', 'cargo license', 'go-licenses report', oder GitHub-Dependency-Graph. Prüfen, dass keine Abhängigkeit ohne bekannte Lizenz ('UNKNOWN', 'UNLICENSED') verbleibt.",
+      "schwere": "kritisch",
+      "quellen": ["Q5", "Q10"]
+    },
+    {
+      "id": "LIZ-09",
+      "kriterium": "Auch transitive Abhängigkeiten wurden auf Lizenzen geprüft und enthalten keine unbekannten oder unerwünschten Lizenzen.",
+      "warum": "Pflichten und Beschränkungen gelten auch für indirekt eingebundene Pakete; ein einziges tief verschachteltes Copyleft- oder unlizenziertes Paket kann die Weitergabe des Gesamtprodukts betreffen.",
+      "pruefung": "Vollständigen Abhängigkeitsbaum auswerten (npm ls --all, pipdeptree, cargo tree, go mod graph, mvn dependency:tree) und Lizenzscan über alle Ebenen ausführen (z. B. license-checker, pip-licenses, ScanCode, ORT, Trivy 'trivy fs --scanners license'). Treffer mit Lizenz 'UNKNOWN', 'NOASSERTION' oder Copyleft einzeln bewerten.",
+      "schwere": "kritisch",
+      "quellen": ["Q5", "Q10"]
+    },
+    {
+      "id": "LIZ-10",
+      "kriterium": "Die Lizenzen aller Abhängigkeiten sind mit der gewählten Projektlizenz und der Verteilform kompatibel (z. B. kein GPL/AGPL-Code in einem als MIT/proprietär verteilten Produkt; Linking-/Netzwerknutzungsregeln beachtet).",
+      "warum": "Inkompatible Kombinationen verletzen Lizenzbedingungen und können zu Unterlassungsansprüchen oder erzwungener Offenlegung führen.",
+      "pruefung": "Ergebnis des Lizenzscans (LIZ-09) gegen die Projektlizenz abgleichen: Copyleft-Lizenzen (GPL, LGPL, AGPL, MPL, EPL), 'Source-available'-Lizenzen (BUSL, SSPL, Commons Clause) und Lizenzen mit Nutzungsbeschränkungen markieren; Art der Einbindung (statisch/dynamisch, Distribution als Binärdatei/Container/SaaS) berücksichtigen. Bei Unklarheit Rücksprache mit Rechtsberatung oder Projektmaintainer; Entscheidung in Dokument (z. B. docs/licenses.md) festhalten.",
+      "schwere": "kritisch",
+      "quellen": ["Q10", "Q6"]
+    },
+    {
+      "id": "LIZ-11",
+      "kriterium": "Die in Abhängigkeiten geforderten Hinweise sind erfüllt: Lizenztexte, Copyright-Hinweise und ggf. NOTICE-Inhalte der mitgelieferten Fremdkomponenten liegen dem Release bei (z. B. THIRD-PARTY-NOTICES, NOTICE-Datei, In-App-Lizenzseite).",
+      "warum": "MIT, BSD und Apache-2.0 verlangen die Weitergabe von Lizenztext und Hinweisen; bei gebündelten Binärdateien (Apps, Container, Bundles) fehlen sie häufig, was ein Lizenzverstoß ist.",
+      "pruefung": "Prüfen, ob THIRD-PARTY-NOTICES/NOTICE/licenses-Ordner existiert und alle gebündelten Komponenten abdeckt (Vergleich mit Scan-Liste aus LIZ-09). Bei Apps und Bundles kontrollieren, dass die Hinweise im ausgelieferten Artefakt enthalten sind (Build-Ausgabe/Installer öffnen) und eine Lizenzseite im UI erreichbar ist. Bei Apache-2.0-Komponenten vorhandene NOTICE-Inhalte übernehmen.",
+      "schwere": "hoch",
+      "quellen": ["Q12", "Q10", "Q8"]
+    },
+    {
+      "id": "LIZ-12",
+      "kriterium": "Eingebundener oder kopierter Fremdcode (Vendoring, Snippets von Stack Overflow, Gists, Blogs, KI-Ausgaben) ist mit Herkunft und Lizenz dokumentiert oder nachweislich frei verwendbar.",
+      "warum": "Kopierter Code ohne Lizenz bleibt urheberrechtlich geschützt, und Quellen wie Q&A-Seiten haben eigene Lizenzbedingungen (Namensnennung, Share-Alike). Hinweise gehen sonst verloren.",
+      "pruefung": "Nach Verweisen auf Fremdquellen suchen (grep -rnE 'stackoverflow|gist.github|copied from|adapted from|based on' src/), vendor-/third_party-Ordner sichten und deren Lizenzdateien prüfen. Auffällig stilfremde oder lange Codeblöcke per Code-Suche (z. B. GitHub Code Search) auf Herkunft prüfen. Herkunft und Lizenz im Kopfkommentar oder per SPDX-Snippet-Tags dokumentieren.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q9", "Q10"]
+    },
+    {
+      "id": "LIZ-13",
+      "kriterium": "Alle gebündelten Fonts haben eine geprüfte Lizenz, die Einbettung bzw. Weitergabe in Software erlaubt, und deren Lizenztext/Copyright liegt bei.",
+      "warum": "Schriften sind eigenständig lizenzierte Werke; kommerzielle oder 'nur Desktop'-Fonts dürfen oft nicht in Apps oder Webseiten eingebettet werden. Offene Lizenzen wie OFL verlangen mitgelieferte Hinweise.",
+      "pruefung": "Font-Dateien auflisten (git ls-files | grep -iE '\\.(ttf|otf|woff2?|eot)$') und CSS @font-face-Quellen prüfen. Pro Font Lizenz bestimmen (Metadaten mit fc-scan/otfinfo -i, Hersteller-Seite). Prüfen, dass Lizenzdatei beiliegt (z. B. OFL.txt) und geschützte Namen (Reserved Font Names) bei veränderten Fonts nicht weiterverwendet werden. Für Dritt-Hosting (z. B. CDN) deren Nutzungsbedingungen mitbeachten.",
+      "schwere": "hoch",
+      "quellen": ["Q8", "Q1"]
+    },
+    {
+      "id": "LIZ-14",
+      "kriterium": "Alle Bilder, Icons, Logos, Illustrationen, Audio- und Videodateien im Repository haben eine dokumentierte Quelle und eine Lizenz, die die Weitergabe im Projekt erlaubt, inklusive der erforderlichen Namensnennung.",
+      "warum": "Medieninhalte werden häufig ohne Rechteklärung übernommen (Bildersuche, Stockfotos, Screenshots) und sind urheberrechtlich geschützt; Lizenzen wie CC BY verlangen Attribution, CC NC schließt manche Verwendung aus.",
+      "pruefung": "Mediendateien auflisten (git ls-files | grep -iE '\\.(png|jpe?g|gif|svg|webp|ico|mp3|wav|ogg|mp4|webm|mov)$'). Für jede Datei oder Gruppe Quelle/Lizenz prüfen, z. B. in ASSETS.md, CREDITS, REUSE.toml oder .license-Dateien. Metadaten (exiftool) und Rückwärtssuche nutzen; Lizenzen mit NC/ND oder 'nur private Nutzung' kennzeichnen. Prüfen, dass erforderliche Namensnennungen in README oder App sichtbar sind.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q10"]
+    },
+    {
+      "id": "LIZ-15",
+      "kriterium": "Mitgelieferte Daten, Modelle, Datensätze, Beispiel- und Testdaten sowie Screenshots mit Dritt-Inhalten (Personen, fremde Software, Markenlogos) sind lizenzrechtlich zulässig und dokumentiert.",
+      "warum": "Auch Nicht-Code-Beigaben unterliegen Urheberrecht und ggf. Persönlichkeits- und Nutzungsrechten; sie werden bei Lizenzprüfungen oft übersehen.",
+      "pruefung": "Ordner wie data/, assets/, examples/, fixtures/, models/, docs/images prüfen. Pro Datensatz bzw. Modell Herkunft und Lizenz nachvollziehen (README/Datenblatt, Download-Seite). Screenshots auf sichtbare fremde Inhalte, persönliche Daten und Logos kontrollieren.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q10"]
+    },
+    {
+      "id": "LIZ-16",
+      "kriterium": "Der Projektname, das Logo und alle verwendeten fremden Namen verletzen keine Markenrechte (Recherche in Markenregistern durchgeführt, keine Verwechslungsgefahr, keine irreführende Verwendung fremder Marken im Namen).",
+      "warum": "Open-Source-Lizenzen gewähren keine Markenrechte; ein Name, der einer bestehenden Marke ähnelt, kann zu Abmahnung oder erzwungener Umbenennung nach der Veröffentlichung führen.",
+      "pruefung": "Projekt-, Paket- und Produktnamen in Markenregistern recherchieren (USPTO tmsearch, EUIPO eSearch plus, DPMAregister) sowie in Paketregistries (npm, PyPI, crates.io) und App-Stores. Prüfen, dass Name nicht fremde Marken enthält (z. B. 'X-for-<Marke>' nur im Rahmen der Marken-Richtlinien der Inhaber). Ergebnis kurz notieren.",
+      "schwere": "hoch",
+      "quellen": ["Q13", "Q12", "Q6"]
+    },
+    {
+      "id": "LIZ-17",
+      "kriterium": "Fremde Marken und Logos (z. B. von Diensten, Plattformen, Frameworks) werden nur gemäß deren Markenrichtlinien verwendet, und im README ist klar, dass keine Verbindung oder Billigung besteht, wo dies relevant ist.",
+      "warum": "Die Nutzung von Logos oder Namen fremder Marken ('Works with ...', 'Powered by ...') ist meist an Bedingungen geknüpft; falsche Andeutung einer Partnerschaft ist irreführend und angreifbar.",
+      "pruefung": "README, Doku, Website und Assets nach fremden Namen und Logos durchsuchen (grep -rniE 'powered by|works with|official'). Für jedes Logo die Branding-/Trademark-Richtlinie des Inhabers prüfen; fehlenden Hinweis ('nicht mit X verbunden oder von X unterstützt') ergänzen, wo es sinnvoll ist. Das Wort 'official' nur verwenden, wenn zutreffend.",
+      "schwere": "mittel",
+      "quellen": ["Q12", "Q13"]
+    },
+    {
+      "id": "LIZ-18",
+      "kriterium": "Die Nutzungsbedingungen aller verwendeten externen Dienste und APIs (Plattform-APIs, Karten-, KI-, Daten-, Zahlungs-, Medien-Dienste) wurden gelesen und das Projekt hält sie ein (zulässige Nutzung, Rate-Limits, Kommerzialisierung, Speicherung/Caching, Weitergabe der Daten, Namensnennung).",
+      "warum": "Verstöße gegen API-Bedingungen können zu Sperrung der Zugänge, Schadensersatz oder Funktionsausfall führen; Weitergabe von Zugangsschlüsseln zum Umgehen von Limits ist z. B. bei GitHub ausdrücklich untersagt.",
+      "pruefung": "Aus Code und Konfiguration alle externen Endpunkte und SDKs auflisten (grep -rnE 'https?://|api\\.|sdk' src/ config/). Pro Dienst aktuelle Nutzungsbedingungen/Developer Policy aufrufen und Punkte zu Rate-Limits, Caching, Weiterverteilung der Daten, kommerzieller Nutzung, Pflichtangaben prüfen. Ergebnis in README-Abschnitt oder Dokument festhalten, inklusive Datum der Prüfung.",
+      "schwere": "hoch",
+      "quellen": ["Q11"]
+    },
+    {
+      "id": "LIZ-19",
+      "kriterium": "Öffentlich bereitgestellte Daten, Inhalte oder Modelle von Drittdiensten werden nicht in einer Weise weitergegeben oder mitverteilt, die deren Lizenz bzw. Bedingungen ausschließt (z. B. mitgelieferte API-Antworten, Kartenkacheln, Scraping-Ergebnisse, Trainingsdaten).",
+      "warum": "Das Recht, Daten über eine API abzurufen, bedeutet nicht, sie im Repository weiterverteilen zu dürfen; Datenbank- und Urheberrechte Dritter bleiben bestehen.",
+      "pruefung": "Repository nach Dumps, Caches und Exportdateien durchsuchen (große JSON/CSV/SQLite-Dateien, Ordner wie cache/, fixtures/, data/). Pro Datenquelle Nutzungs- und Weitergabebedingungen prüfen; im Zweifel durch Platzhalter-/synthetische Testdaten ersetzen.",
+      "schwere": "mittel",
+      "quellen": ["Q11", "Q10"]
+    },
+    {
+      "id": "LIZ-20",
+      "kriterium": "Das Repository enthält keine Dateien, deren Weitergabe durch Rechte Dritter ausgeschlossen ist, und die Historie ist darauf geprüft (z. B. proprietäre SDKs, Binärdateien, interne Firmenunterlagen, urheberrechtlich geschützte Dokumente).",
+      "warum": "Einmal veröffentlichte Dateien bleiben über die Git-Historie und Forks abrufbar; nachträgliches Entfernen behebt die Rechtsverletzung nicht vollständig.",
+      "pruefung": "Dateiliste inklusive Historie prüfen (git log --all --name-only --pretty=format: | sort -u), Binärdateien und Archive (.zip, .jar, .dll, .a, .pdf, .psd, .sketch) einzeln auf Herkunft und Weitergaberecht prüfen. Dateien mit Vertraulichkeits- oder Firmenhinweisen ('Confidential', Firmenname, interne URLs) suchen (git grep -iE 'confidential|internal use only|proprietary').",
+      "schwere": "kritisch",
+      "quellen": ["Q10", "Q9"]
+    },
+    {
+      "id": "LIZ-21",
+      "kriterium": "Ist Mitwirkung vorgesehen, gibt es eine nachvollziehbare Regelung für die Rechte an Beiträgen (z. B. CONTRIBUTING mit 'Inbound = Outbound'-Hinweis, DCO-Sign-off oder CLA).",
+      "warum": "Ohne klare Regelung ist unsicher, ob Beitragende den Code unter der Projektlizenz einreichen dürfen; das erschwert spätere Lizenzwechsel und Rechtssicherheit.",
+      "pruefung": "CONTRIBUTING.md und PR-Vorlage lesen: Gibt es einen Hinweis zur Lizenz von Beiträgen, DCO-Pflicht (Signed-off-by, DCO-Check in CI) oder CLA? Bei Projekten ohne externe Beiträge prüfen, ob das ausdrücklich im README steht oder Beiträge nicht angenommen werden.",
+      "schwere": "niedrig",
+      "quellen": ["Q14", "Q9", "Q11"]
+    },
+    {
+      "id": "LIZ-22",
+      "kriterium": "Beim Build entstehende Artefakte (Bundles, Container-Images, Installer, Pakete) enthalten die passende Lizenzdatei und Metadaten und verteilen nicht mehr Fremdkomponenten, als in den Hinweisen aufgeführt sind.",
+      "warum": "Nutzende erhalten meist das Artefakt statt des Quellcodes; fehlen Lizenz und Hinweise dort, sind Lizenzpflichten verletzt. Gebündelte Zusatzbibliotheken, Basis-Images und Systempakete werden leicht übersehen.",
+      "pruefung": "Artefakt bauen und Inhalt prüfen (z. B. npm pack --dry-run, unzip -l, tar -tf, docker run --rm <image> ls /licenses; Container mit 'syft' oder 'trivy' auf Pakete und Lizenzen scannen). Sicherstellen, dass LICENSE und NOTICE-Dateien enthalten sind (bei npm: 'files'-Feld, bei Python: license-files in pyproject). Vergleich der enthaltenen Komponenten mit THIRD-PARTY-NOTICES.",
+      "schwere": "mittel",
+      "quellen": ["Q10", "Q7", "Q5"]
+    },
+    {
+      "id": "LIZ-23",
+      "kriterium": "Der Lizenzprüfprozess ist wiederholbar: Lizenzscan oder SBOM-Erzeugung und Lizenzrichtlinie (erlaubte/verbotene Lizenzen) sind dokumentiert oder in CI eingebunden, sodass neue Abhängigkeiten bei jeder Version geprüft werden.",
+      "warum": "Abhängigkeiten ändern sich und können die Lizenz wechseln; einmalige Prüfung reicht nicht. Automatisierte Prüfung (z. B. Dependency Review in Pull Requests) fängt Verstöße früh ab.",
+      "pruefung": "CI-Konfiguration prüfen (.github/workflows, .gitlab-ci.yml) auf Lizenz-/SBOM-Schritte (z. B. actions/dependency-review-action mit deny-licenses, reuse lint, license-checker, syft/cyclonedx). Alternativ prüfen, ob eine dokumentierte Lizenzrichtlinie und ein aktueller SBOM-Export vorhanden sind.",
+      "schwere": "niedrig",
+      "quellen": ["Q5", "Q10", "Q1"]
+    }
+  ]
+}

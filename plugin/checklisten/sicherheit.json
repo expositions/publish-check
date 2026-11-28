@@ -1,0 +1,223 @@
+{
+  "bereich": "sicherheit",
+  "titel": "Sicherheit",
+  "stand": "2026-11-28",
+  "geltungsbereich": "Open-Source-Repositories, Tools, Plugins, Bibliotheken und kleine Apps, insbesondere solche mit lokalem Server, Dateizugriff, Befehlsausführung oder GitHub-Actions-Workflows.",
+  "quellen": [
+    { "id": "Q1", "titel": "OpenSSF Scorecard: Checks (Dangerous-Workflow, Token-Permissions, Vulnerabilities, Security-Policy, Pinned-Dependencies, Binary-Artifacts, Branch-Protection)", "url": "https://github.com/ossf/scorecard/blob/main/docs/checks.md" },
+    { "id": "Q2", "titel": "GitHub Docs: Adding a security policy to your repository", "url": "https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository" },
+    { "id": "Q3", "titel": "Model Context Protocol Spezifikation 2025-06-18: Transports (Security Warning: Origin-Validierung, Bindung an localhost, Authentifizierung)", "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports" },
+    { "id": "Q4", "titel": "OWASP Community: Path Traversal", "url": "https://community.owasp.org/attacks/Path_Traversal" },
+    { "id": "Q5", "titel": "OWASP Cheat Sheet Series: Cross-Site Request Forgery Prevention", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" },
+    { "id": "Q6", "titel": "OWASP Cheat Sheet Series: Input Validation", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" },
+    { "id": "Q7", "titel": "GitHub Docs: About secret scanning", "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning" },
+    { "id": "Q8", "titel": "OWASP Cheat Sheet Series: OS Command Injection Defense", "url": "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html" },
+    { "id": "Q9", "titel": "GitHub Docs: Security hardening for GitHub Actions", "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions" },
+    { "id": "Q10", "titel": "GitHub Docs: About Dependabot alerts", "url": "https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts" },
+    { "id": "Q11", "titel": "OpenSSF Best Practices Badge: Kriterien (Reporting, Security, Analysis)", "url": "https://www.bestpractices.dev/en/criteria/0" },
+    { "id": "Q12", "titel": "OWASP Cheat Sheet Series: File Upload (Dateinamen, Pfade, Archive)", "url": "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html" },
+    { "id": "Q13", "titel": "GitHub Docs: Dependabot quickstart guide (dependabot.yml)", "url": "https://docs.github.com/en/code-security/getting-started/dependabot-quickstart-guide" }
+  ],
+  "punkte": [
+    {
+      "id": "SEC-01",
+      "kriterium": "Im aktuellen Arbeitsstand des Repositories ist kein gültiges Geheimnis (API-Schlüssel, Token, Passwort, privater Schlüssel) im Klartext enthalten.",
+      "warum": "Veröffentlichte Zugangsdaten werden automatisiert abgegriffen und ermöglichen Missbrauch fremder Konten oder Dienste. Der OpenSSF-Best-Practices-Badge verlangt ausdrücklich, dass öffentliche Repositories keine gültigen privaten Zugangsdaten preisgeben.",
+      "pruefung": "Repository mit einem Secret-Scanner durchsuchen (z. B. gitleaks oder trufflehog im Modus für das Arbeitsverzeichnis) und zusätzlich per Suche nach Mustern wie 'api_key', 'secret', 'token', 'password', 'BEGIN PRIVATE KEY', 'AKIA', 'ghp_', 'sk-' in allen Dateien einschließlich Beispielen, Tests, Notebooks und Konfigurationen. Treffer prüfen: Platzhalter sind zulässig, echte Werte nicht.",
+      "schwere": "kritisch",
+      "quellen": ["Q7", "Q11"]
+    },
+    {
+      "id": "SEC-02",
+      "kriterium": "Auch die Git-Historie (alle Branches und Tags) enthält keine noch gültigen Geheimnisse; bereits einmal committete Geheimnisse wurden widerrufen bzw. rotiert.",
+      "warum": "Secret Scanning prüft die gesamte Historie, und Angreifer tun das ebenfalls. GitHub rät, ein geleaktes Geheimnis sofort zu rotieren, da das reine Löschen aus der Historie nicht genügt.",
+      "pruefung": "Historie scannen (z. B. 'gitleaks detect --log-opts=\"--all\"' oder 'trufflehog git file://. --only-verified'). Bei Treffern prüfen, ob der Wert noch gültig ist; falls ja, ist die Veröffentlichung zu stoppen und das Geheimnis beim Anbieter zu rotieren. Außerdem 'git log --all --diff-filter=D --name-only' auf gelöschte .env- oder Schlüsseldateien ansehen.",
+      "schwere": "kritisch",
+      "quellen": ["Q7", "Q11"]
+    },
+    {
+      "id": "SEC-03",
+      "kriterium": "Lokale Konfigurations-, Umgebungs- und Schlüsseldateien (.env, *.pem, *.key, Credentials-Dateien, lokale Datenbanken, IDE- und Tool-Konfigurationen mit Tokens) sind per .gitignore ausgeschlossen, und nur Vorlagen ohne echte Werte (z. B. .env.example) sind eingecheckt.",
+      "warum": "Die häufigste Ursache für Leaks sind versehentlich committete lokale Dateien. Eine .gitignore und eine Beispielvorlage verhindern das strukturell.",
+      "pruefung": ".gitignore lesen; 'git ls-files' nach Dateinamen wie .env, *.pem, *.key, id_rsa, credentials*, *.sqlite, .npmrc, .pypirc, settings.local.json durchsuchen. Prüfen, dass vorhandene .example-Dateien nur Platzhalter enthalten und die README erklärt, wie Geheimnisse bereitgestellt werden (Umgebungsvariablen, Schlüsselbund).",
+      "schwere": "hoch",
+      "quellen": ["Q7", "Q11"]
+    },
+    {
+      "id": "SEC-04",
+      "kriterium": "Alle Eingaben aus nicht vertrauenswürdigen Quellen (HTTP-Requests, CLI-Argumente, Dateien, Umgebungsvariablen, Plugin-Parameter) werden serverseitig per Allowlist auf Typ, Format, Länge und Wertebereich geprüft; ungültige Eingaben werden abgelehnt statt stillschweigend repariert.",
+      "warum": "Fehlende oder nur clientseitige Validierung ist Ursache vieler Schwachstellen. OWASP empfiehlt Allowlists, Schemas und das klare Ablehnen ungültiger Anfragen.",
+      "pruefung": "Alle Einstiegspunkte (Routen, Handler, CLI-Parser, Tool-/Plugin-Schnittstellen) identifizieren und prüfen, ob ein Schema oder eine explizite Prüfung vorhanden ist (z. B. JSON-Schema, Pydantic, zod). Mit Testeingaben (leer, überlang, falscher Typ, zusätzliche Felder) prüfen, dass ein definierter Fehler zurückkommt.",
+      "schwere": "hoch",
+      "quellen": ["Q6"]
+    },
+    {
+      "id": "SEC-05",
+      "kriterium": "Die Größe von Anfragen, Dateien und verschachtelten Strukturen sowie der Aufwand regulärer Ausdrücke sind begrenzt, bevor untrusted Daten vollständig gepuffert oder geparst werden.",
+      "warum": "Ohne Limits genügen einzelne große oder pathologische Eingaben, um ein Tool oder einen lokalen Dienst lahmzulegen. OWASP nennt Größenlimits, Parser-Limits und Vorsicht bei Backtracking-Regex ausdrücklich.",
+      "pruefung": "Konfiguration des Servers/Parsers auf Body-Größe, maximale Tiefe und Timeouts lesen; Regex-Muster auf verschachtelte Quantoren prüfen; per Test eine sehr große Eingabe senden und prüfen, dass sie abgelehnt wird.",
+      "schwere": "mittel",
+      "quellen": ["Q6"]
+    },
+    {
+      "id": "SEC-06",
+      "kriterium": "Ein lokaler HTTP-/WebSocket-Server bindet standardmäßig nur an die Loopback-Schnittstelle (127.0.0.1 bzw. ::1) und nicht an 0.0.0.0.",
+      "warum": "Eine Bindung an alle Schnittstellen macht den Dienst im gesamten Netzwerk erreichbar. Die MCP-Spezifikation fordert für lokale Server die Bindung an localhost.",
+      "pruefung": "Quellcode und Startskripte nach listen/bind/host-Angaben durchsuchen (z. B. 'host=\"0.0.0.0\"', 'listen(port)' ohne Host, '--host 0.0.0.0'). Server starten und mit 'lsof -iTCP -sTCP:LISTEN -P' oder 'netstat' prüfen, dass nur Loopback lauscht. Abweichungen müssen dokumentiert und opt-in sein.",
+      "schwere": "kritisch",
+      "quellen": ["Q3"]
+    },
+    {
+      "id": "SEC-07",
+      "kriterium": "Ein lokaler Server prüft bei allen eingehenden Verbindungen den Origin-Header (und bei Bedarf den Host-Header) gegen eine Allowlist, lehnt fremde und 'null'-Origins ab und setzt kein pauschales 'Access-Control-Allow-Origin: *'.",
+      "warum": "Ohne diese Prüfung kann jede Webseite im Browser des Nutzers per DNS-Rebinding oder Cross-Origin-Request den lokalen Dienst ansprechen. Die MCP-Spezifikation schreibt die Origin-Validierung ausdrücklich vor, OWASP rät zu exaktem Origin-Abgleich.",
+      "pruefung": "Middleware/Handler nach Origin- und Host-Prüfung durchsuchen und CORS-Konfiguration lesen. Praktisch testen: 'curl -H \"Origin: https://evil.example\" http://127.0.0.1:PORT/...' und 'curl -H \"Host: evil.example\" ...' dürfen nicht erfolgreich sein. Abgleich muss den vollständigen Origin vergleichen (kein Teilstring/Suffix).",
+      "schwere": "kritisch",
+      "quellen": ["Q3", "Q5"]
+    },
+    {
+      "id": "SEC-08",
+      "kriterium": "Zustandsändernde Endpunkte eines lokalen oder Web-Servers sind gegen CSRF geschützt (Token, Pflicht eines benutzerdefinierten Headers oder Origin-/Fetch-Metadata-Prüfung), und GET-Anfragen verändern keinen Zustand.",
+      "warum": "Webseiten können im Browser des Nutzers Anfragen an lokale Dienste auslösen. OWASP verlangt Schutzmaßnahmen für alle zustandsändernden Requests und sicheres GET.",
+      "pruefung": "Alle Routen mit POST/PUT/PATCH/DELETE sowie GET-Routen mit Seiteneffekten (Löschen, Schreiben, Ausführen, Konfigurieren) auflisten. Prüfen, ob ein CSRF-Mechanismus greift (Framework-Schutz, Header-Pflicht wie Content-Type application/json plus Preflight, Sec-Fetch-Site-/Origin-Check). Test: Formular-POST von fremder Origin muss abgelehnt werden.",
+      "schwere": "hoch",
+      "quellen": ["Q5"]
+    },
+    {
+      "id": "SEC-09",
+      "kriterium": "Ein Server, der Aktionen mit Wirkung ausführt (Dateien schreiben, Prozesse starten, Daten ändern), verlangt Authentifizierung (z. B. zufälliges Token pro Start) und gibt sich nicht allein mit 'nur lokal erreichbar' zufrieden.",
+      "warum": "Jeder lokale Prozess und jede Webseite mit Rebinding-Trick erreicht sonst den Dienst. Die MCP-Spezifikation empfiehlt Authentifizierung für alle Verbindungen.",
+      "pruefung": "Prüfen, ob Endpunkte mit Wirkung ein Token oder eine Sitzung verlangen; Token-Erzeugung auf kryptografische Zufallsquelle prüfen (nicht hartkodiert, nicht vorhersagbar). Ohne Token aufrufen und Ablehnung bestätigen. Ist der Dienst bewusst offen (nur lesend, harmlos), muss das in der Doku begründet sein.",
+      "schwere": "hoch",
+      "quellen": ["Q3", "Q5"]
+    },
+    {
+      "id": "SEC-10",
+      "kriterium": "Befehle werden nicht über eine Shell mit zusammengesetzten Strings ausgeführt; stattdessen werden Argumentlisten ohne Shell verwendet, und Eingaben fließen nur nach Allowlist-Prüfung in Argumente ein.",
+      "warum": "String-Konkatenation in 'sh -c', os.system oder exec ermöglicht Command Injection. OWASP nennt als Hauptabwehr den Verzicht auf die Shell und parametrisierte Aufrufe.",
+      "pruefung": "Quellcode nach os.system, subprocess mit shell=True, child_process.exec, Runtime.exec mit String, backticks, 'sh -c', 'cmd /c', 'powershell -Command' durchsuchen. Jede Fundstelle prüfen: Fließen externe Werte ein? Falls ja, auf spawn/execFile/Argumentliste umstellen und mit '--' Optionsende markieren.",
+      "schwere": "kritisch",
+      "quellen": ["Q8"]
+    },
+    {
+      "id": "SEC-11",
+      "kriterium": "Das Projekt führt keinen fremden oder dynamisch nachgeladenen Code ohne Prüfung aus: kein eval/exec auf externen Daten, keine unsichere Deserialisierung (z. B. pickle, yaml.load ohne SafeLoader), kein Download-und-Ausführen von Skripten ohne Integritätsprüfung.",
+      "warum": "Ausführung nicht vertrauenswürdigen Codes gibt Angreifern vollständige Kontrolle über den Rechner der Nutzer. Solche Muster sind auch in Installationsskripten und Plugin-Loadern häufig.",
+      "pruefung": "Suche nach eval(, exec(, Function(, pickle.load, yaml.load, marshal, unserialize, dynamic import/require auf Nutzereingaben sowie 'curl ... | sh' und 'wget ... | bash' in Code, Skripten, Makefiles, Dockerfiles und README. Jeden Treffer bewerten; Downloads nur mit festem Hash/Signatur. Plugin- oder Skript-Features müssen den Nutzer vor Ausführung warnen und dokumentiert sein.",
+      "schwere": "kritisch",
+      "quellen": ["Q8", "Q6"]
+    },
+    {
+      "id": "SEC-12",
+      "kriterium": "Dateipfade, die aus Nutzereingaben, Netzwerkanfragen, Konfigurationen oder Archiven stammen, werden gegen ein festes Basisverzeichnis aufgelöst und nach der Normalisierung (inklusive Symlink-Auflösung) auf Verbleib in diesem Verzeichnis geprüft.",
+      "warum": "Mit '../'-Sequenzen, kodierten Varianten oder absoluten Pfaden lassen sich sonst beliebige Dateien lesen oder überschreiben. OWASP empfiehlt feste Basisverzeichnisse, Allowlists und Normalisierung; Zeichenregeln allein reichen nicht, der endgültige Pfad ist zu prüfen.",
+      "pruefung": "Alle Stellen mit open/read/write/send_file/static-Serving/Pfad-Join suchen, an denen externe Werte einfließen. Prüfen, dass resolve/realpath und ein Präfix-Vergleich mit dem Basisverzeichnis stattfinden. Test mit '../../etc/passwd', '..%2f', absolutem Pfad und Symlink; jeweils muss die Anfrage abgelehnt werden.",
+      "schwere": "kritisch",
+      "quellen": ["Q4", "Q12"]
+    },
+    {
+      "id": "SEC-13",
+      "kriterium": "Beim Entpacken von Archiven (zip, tar) werden Eintragspfade vor dem Schreiben geprüft (kein Verlassen des Zielverzeichnisses, keine absoluten Pfade, keine Symlink-Tricks), und es gibt Größenlimits nach der Dekompression.",
+      "warum": "Manipulierte Archive können Dateien außerhalb des Zielordners überschreiben (Zip Slip) oder als ZIP-Bombe Ressourcen erschöpfen. OWASP warnt vor ZIP-Bomben und verlangt Größenlimits nach der Dekompression.",
+      "pruefung": "Nach extract, extractall, ZipFile, tarfile, unzip, Expand-Archive suchen und Prüflogik lesen. Testarchiv mit Eintrag '../x' und mit sehr großem dekomprimiertem Inhalt erstellen und das Verhalten prüfen. Entfällt, wenn das Projekt keine Archive verarbeitet (dann 'nicht zutreffend' vermerken).",
+      "schwere": "hoch",
+      "quellen": ["Q12", "Q4"]
+    },
+    {
+      "id": "SEC-14",
+      "kriterium": "Vom Programm erzeugte Dateinamen und Ablageorte für hochgeladene oder importierte Inhalte werden serverseitig generiert oder strikt per Allowlist begrenzt (Länge, Zeichen, keine führenden Punkte, keine Doppelpunkte).",
+      "warum": "Nutzerdefinierte Dateinamen ermöglichen Überschreiben, Pfadmanipulation und plattformspezifische Tricks (z. B. NTFS Alternate Data Streams).",
+      "pruefung": "Code für Upload-, Import- und Export-Funktionen lesen: Wird der Name aus Nutzereingabe übernommen? Falls ja, Allowlist-Regex und Längenlimit prüfen; bevorzugt UUID/Zufallsnamen. Test mit Namen wie '.htaccess', 'a:b', 'con', überlangen Namen.",
+      "schwere": "mittel",
+      "quellen": ["Q12"]
+    },
+    {
+      "id": "SEC-15",
+      "kriterium": "Alle direkten und transitiven Abhängigkeiten sind über eine Lockdatei oder feste Versionen reproduzierbar festgelegt, und die Lockdatei ist eingecheckt (bei Anwendungen und Tools).",
+      "warum": "Ohne Festlegung ziehen Builds unkontrolliert neue, womöglich kompromittierte Versionen. Scorecard bewertet das Festpinnen von Abhängigkeiten in Builds und Releases.",
+      "pruefung": "Prüfen, ob package-lock.json, pnpm-lock.yaml, yarn.lock, poetry.lock/uv.lock, Cargo.lock, go.sum o. ä. vorhanden und konsistent mit dem Manifest sind (z. B. 'npm ci', 'pip install --require-hashes', 'cargo build --locked'). Dockerfile-Basisimages nach Digest oder fester Version prüfen. Bei reinen Bibliotheken ist eine Lockdatei optional, Versionsbereiche müssen aber begründet sein.",
+      "schwere": "mittel",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "SEC-16",
+      "kriterium": "Die Abhängigkeiten enthalten keine bekannten, behebbaren Schwachstellen mit mittlerem oder höherem Schweregrad.",
+      "warum": "Bekannte Lücken in Abhängigkeiten sind einfach auszunutzen. Der OpenSSF-Badge fordert, öffentlich bekannte Schwachstellen mittleren oder höheren Grades innerhalb von 60 Tagen zu beheben; Scorecard prüft dies über OSV.",
+      "pruefung": "Audit-Werkzeug des Ökosystems ausführen (npm audit, pip-audit, cargo audit, govulncheck, bundler-audit) oder 'osv-scanner --lockfile=<Lockdatei>'. Treffer mit verfügbarem Fix aktualisieren; nicht behebbare Treffer mit Begründung dokumentieren (z. B. osv-scanner.toml).",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q10", "Q11"]
+    },
+    {
+      "id": "SEC-17",
+      "kriterium": "Eine automatische Abhängigkeitsüberwachung ist eingerichtet (z. B. Dependabot-Alerts und -Updates oder Renovate), sodass neue Schwachstellen und veraltete Pakete gemeldet werden.",
+      "warum": "Neue Schwachstellen werden auch nach der Veröffentlichung bekannt; automatische Hinweise verkürzen die Reaktionszeit. Dependabot erzeugt Alerts bei neuen Advisories und Änderungen am Abhängigkeitsgraphen.",
+      "pruefung": "Auf .github/dependabot.yml oder renovate.json prüfen, ob alle verwendeten Paket-Ökosysteme (inklusive github-actions und Docker) abgedeckt sind. Alternativ in den Repository-Einstellungen unter Security die Aktivierung von Dependabot alerts bestätigen.",
+      "schwere": "niedrig",
+      "quellen": ["Q10", "Q13"]
+    },
+    {
+      "id": "SEC-18",
+      "kriterium": "Im Repository liegen keine eingecheckten kompilierten Binärdateien oder nicht prüfbaren Artefakte (z. B. .exe, .dll, .so, .jar, .class, .pyc, minifizierte Fremd-Bundles ohne Quelle), außer begründeten und dokumentierten Ausnahmen.",
+      "warum": "Binärdateien lassen sich nicht reviewen und können Schadcode enthalten. Scorecard stuft eingecheckte Binärartefakte als hohes Risiko ein.",
+      "pruefung": "'git ls-files' und 'find . -type f' mit 'file'-Befehl auf ausführbare Formate untersuchen; auf Binärendungen und große Blobs prüfen. Jeden Fund entfernen und aus dem Quellcode bauen lassen oder die Herkunft (Quelle, Hash, Lizenz) dokumentieren.",
+      "schwere": "hoch",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "SEC-19",
+      "kriterium": "Workflows in .github/workflows setzen minimale Berechtigungen für GITHUB_TOKEN (Top-Level 'permissions: contents: read', Schreibrechte nur im jeweiligen Job).",
+      "warum": "Überbreite Token-Rechte vergrößern den Schaden bei kompromittierten Actions oder Abhängigkeiten. GitHub und Scorecard empfehlen Least Privilege.",
+      "pruefung": "Alle Workflow-Dateien lesen: Gibt es einen 'permissions'-Block auf oberster Ebene mit Leserechten? Haben nur Jobs, die schreiben müssen (Release, Pages, Pakete), erhöhte Rechte? Fehlender Block oder 'write-all' ist ein Mangel. Entfällt, wenn keine Workflows existieren.",
+      "schwere": "mittel",
+      "quellen": ["Q9", "Q1"]
+    },
+    {
+      "id": "SEC-20",
+      "kriterium": "Workflows sind frei von gefährlichen Mustern: kein 'pull_request_target' oder 'workflow_run' mit Checkout von Fork-Code, und keine direkte Einsetzung nicht vertrauenswürdiger Werte (Issue-/PR-Titel, Branch-Namen) per '${{ }}' in 'run:'-Skripte.",
+      "warum": "Diese Muster erlauben Fremden die Übernahme des Repositories und das Auslesen von Secrets. Scorecard stuft Dangerous-Workflow als kritisch ein, GitHub beschreibt die Abhilfe über Zwischen-Umgebungsvariablen.",
+      "pruefung": "Workflows nach 'pull_request_target', 'workflow_run' und 'github.event.*.title/body/head_ref' in run-Blöcken durchsuchen. Werte stattdessen über 'env:' übergeben und in der Shell gequotet verwenden; Fork-Code nie in privilegierten Kontexten auschecken.",
+      "schwere": "kritisch",
+      "quellen": ["Q9", "Q1"]
+    },
+    {
+      "id": "SEC-21",
+      "kriterium": "Drittanbieter-Actions und andere Build-Abhängigkeiten in Workflows sind auf einen vollständigen Commit-SHA (bzw. Digest) festgelegt, nicht nur auf veränderliche Tags oder Branches.",
+      "warum": "Tags können verschoben werden; ein kompromittierter Action-Autor könnte so Schadcode in die Pipeline einschleusen. GitHub empfiehlt SHA-Pinning.",
+      "pruefung": "'uses:'-Zeilen in .github/workflows prüfen: Format 'owner/action@<40-stelliger SHA>'. Tags wie @v4 oder @main bei Drittanbietern als Mangel werten. Mit pinact oder Scorecard-Check Pinned-Dependencies verifizieren.",
+      "schwere": "niedrig",
+      "quellen": ["Q9", "Q1"]
+    },
+    {
+      "id": "SEC-22",
+      "kriterium": "Das Projekt läuft und dokumentiert Berechtigungen nach dem Prinzip der minimalen Rechte: kein Betrieb als root/Administrator, keine Notwendigkeit von sudo, Dateien werden mit restriktiven Rechten angelegt (z. B. 0600 für Token und Konfiguration), Plugins/Apps fordern nur nötige Berechtigungen (Manifest, Entitlements, Scopes).",
+      "warum": "Übermäßige Rechte vergrößern die Folgen jeder Schwachstelle. OWASP empfiehlt, Anwendungen mit den geringsten nötigen Rechten und isolierten Konten auszuführen.",
+      "pruefung": "Dockerfile (USER-Anweisung), Installations- und Startskripte (sudo, chmod 777, Setuid) lesen; Plugin-/App-Manifeste (z. B. permissions, scopes, host_permissions, Entitlements) mit den tatsächlich genutzten Funktionen abgleichen; Token-/Konfigurationsdateien beim Erzeugen auf Dateimodus prüfen; die README muss geforderte Rechte benennen.",
+      "schwere": "mittel",
+      "quellen": ["Q8", "Q9"]
+    },
+    {
+      "id": "SEC-23",
+      "kriterium": "Im Repository existiert eine SECURITY.md (Wurzel, .github/ oder docs/) mit Kontakt für vertrauliche Schwachstellenmeldungen (E-Mail, Formular oder GitHub Private Vulnerability Reporting), Angabe der unterstützten Versionen und Hinweis auf das Vorgehen bzw. erwartete Reaktionszeiten.",
+      "warum": "Ohne bekannten Meldeweg werden Lücken öffentlich oder gar nicht gemeldet. Der OpenSSF-Badge verlangt einen veröffentlichten Prozess und eine erste Antwort in höchstens 14 Tagen, Scorecard bewertet Kontakt und Offenlegungsbedingungen.",
+      "pruefung": "SECURITY.md öffnen und prüfen: erreichbarer Kontakt (keine Platzhalter wie 'security@example.com'), unterstützte Versionen, Meldeverfahren (privat, nicht über öffentliche Issues), Reaktions- und Offenlegungsfristen. Bei GitHub in den Einstellungen prüfen, ob Private Vulnerability Reporting aktiviert ist, falls als Meldeweg genannt.",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q1", "Q11"]
+    },
+    {
+      "id": "SEC-24",
+      "kriterium": "Mindestens ein statisches Analysewerkzeug (z. B. CodeQL, Semgrep, Bandit, gosec, ESLint-Security, Clippy) ist eingerichtet und seine Befunde mit mittlerem oder höherem Schweregrad sind behoben oder begründet.",
+      "warum": "Der OpenSSF-Badge verlangt statische Analyse vor Major-Releases und die zeitnahe Behebung bestätigter Befunde. So werden Injection, Pfad- und Deserialisierungsfehler früh gefunden.",
+      "pruefung": "CI-Konfiguration (.github/workflows, .gitlab-ci.yml) und Konfigdateien auf Scanner prüfen; Scanner lokal ausführen (z. B. 'semgrep --config auto .'). Offene Befunde ab 'mittel' prüfen und Behebung oder dokumentierte Ausnahme verlangen.",
+      "schwere": "niedrig",
+      "quellen": ["Q11"]
+    },
+    {
+      "id": "SEC-25",
+      "kriterium": "Fehlermeldungen und Logs geben keine Geheimnisse, vollständigen Request-Bodies, internen Dateipfade oder Stacktraces an Aufrufer weiter; geloggte Nutzereingaben werden maskiert oder escaped.",
+      "warum": "Detaillierte Fehlermeldungen helfen Angreifern, Dateien zu lokalisieren (OWASP Path Traversal), und Logs mit Geheimnissen werden zur zweiten Leckquelle. OWASP rät, Ablehnungen sicher zu loggen und gegen Log Injection zu escapen.",
+      "pruefung": "Fehlerbehandlung und Logging-Aufrufe lesen: Wird 'str(exception)', Stacktrace oder Konfigurationsobjekt an Clients zurückgegeben? Werden Header (Authorization), Tokens oder Request-Bodies geloggt? Bei Test mit ungültiger Eingabe Antwort auf interne Details prüfen; Debug-Modus darf nicht Standard sein.",
+      "schwere": "niedrig",
+      "quellen": ["Q6", "Q4"]
+    }
+  ]
+}

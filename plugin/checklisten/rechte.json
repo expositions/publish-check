@@ -1,0 +1,205 @@
+{
+  "bereich": "rechte",
+  "titel": "Rechte (Urheber-, Marken-, Persönlichkeitsrechte)",
+  "stand": "2026-11-28",
+  "geltungsbereich": "Für öffentlich veröffentlichte Software (Open-Source-Repositories, Tools, Plugins, Bibliotheken, kleine Apps), die Drittinhalte, Drittdienste oder -APIs nutzen kann und von Deutschland/EU aus angeboten wird.",
+  "quellen": [
+    { "id": "Q1", "titel": "REUSE Specification 3.3", "url": "https://reuse.software/spec-3.3/" },
+    { "id": "Q2", "titel": "§ 5 DDG Allgemeine Informationspflichten (gesetze-im-internet.de)", "url": "https://www.gesetze-im-internet.de/ddg/__5.html" },
+    { "id": "Q3", "titel": "US Copyright Office: Part 2 of AI Report (Copyrightability), Pressemitteilung", "url": "https://www.copyright.gov/newsnet/2025/1060.html" },
+    { "id": "Q4", "titel": "Linux Foundation: Trademark Usage Guidelines", "url": "https://www.linuxfoundation.org/legal/trademark-usage" },
+    { "id": "Q5", "titel": "GitHub Terms of Service", "url": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service" },
+    { "id": "Q6", "titel": "OpenSSF Best Practices Badge Criteria", "url": "https://www.bestpractices.dev/en/criteria/0" },
+    { "id": "Q7", "titel": "DSGVO (Verordnung (EU) 2016/679) auf EUR-Lex", "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32016R0679" },
+    { "id": "Q8", "titel": "Open Source Definition (OSI)", "url": "https://opensource.org/osd" },
+    { "id": "Q9", "titel": "GitHub Docs: Licensing a repository", "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository" },
+    { "id": "Q10", "titel": "§ 23 UrhG Bearbeitungen und Umgestaltungen", "url": "https://www.gesetze-im-internet.de/urhg/__23.html" },
+    { "id": "Q11", "titel": "§ 22 KUG Recht am eigenen Bilde", "url": "https://www.gesetze-im-internet.de/kunsturhg/__22.html" }
+  ],
+  "punkte": [
+    {
+      "id": "REC-01",
+      "kriterium": "Das Repository enthält eine Lizenzdatei (LICENSE, LICENSE.md oder LICENSE.txt) im Wurzelverzeichnis mit dem vollständigen Lizenztext.",
+      "warum": "Ohne Lizenz behalten alle Urheber sämtliche Rechte, andere dürfen den Code weder nutzen noch weitergeben. Die Lizenz muss an Standardstelle auffindbar sein.",
+      "pruefung": "Wurzelverzeichnis auflisten (ls); prüfen, ob LICENSE* existiert, nicht leer ist und den echten Lizenztext enthält (nicht nur einen Verweis). Plattform-Erkennung (GitHub-Lizenzanzeige) gegenprüfen.",
+      "schwere": "kritisch",
+      "quellen": ["Q9", "Q6"]
+    },
+    {
+      "id": "REC-02",
+      "kriterium": "Die gewählte Lizenz ist eine bekannte, per SPDX-Kennung benennbare Lizenz (bei Open-Source-Anspruch OSI-anerkannt), und Lizenzanspruch in README und Paketmetadaten stimmen mit der LICENSE-Datei überein.",
+      "warum": "Widersprüchliche oder selbstgebaute Lizenzangaben schaffen Rechtsunsicherheit und verhindern, dass das Projekt als Open Source gilt (z. B. Nutzungsverbote für Gruppen oder Einsatzfelder widersprechen der OSD).",
+      "pruefung": "Lizenzfeld in package.json, pyproject.toml, Cargo.toml, setup.cfg o. Ä. lesen; mit LICENSE und README-Badge vergleichen; SPDX-Kennung gegen die SPDX-Liste prüfen; Lizenztext auf Einschränkungen wie 'nicht kommerziell' oder Verbote für Einsatzfelder prüfen.",
+      "schwere": "hoch",
+      "quellen": ["Q8", "Q6", "Q1"]
+    },
+    {
+      "id": "REC-03",
+      "kriterium": "Ein Urhebervermerk (Copyright-Zeile mit Inhaber:in und Jahr) steht in LICENSE, NOTICE oder in den Quelldatei-Kopfzeilen.",
+      "warum": "Der Vermerk benennt, wer die Rechte einräumt, und ist bei vielen Lizenzen (MIT, BSD, Apache-2.0) Pflichtbestandteil. Er erleichtert Klärung und Rechtsdurchsetzung.",
+      "pruefung": "LICENSE und NOTICE nach 'Copyright' durchsuchen (grep -ri 'copyright' .); Platzhalter wie '[yyyy] [name of copyright owner]' oder '<year> <owner>' dürfen nicht stehen bleiben.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q9"]
+    },
+    {
+      "id": "REC-04",
+      "kriterium": "Pro Datei sind Copyright und SPDX-Lizenzausdruck maschinenlesbar angegeben (Kopfzeilen, .license-Dateien oder REUSE.toml), oder das Projekt dokumentiert verbindlich die einheitliche Lizenz für alle Dateien.",
+      "warum": "REUSE und SPDX machen Lizenzlage automatisiert prüfbar, vor allem bei gemischten Lizenzen. Fehlende Angaben erschweren Weiterverwendung.",
+      "pruefung": "Befehl 'reuse lint' ausführen (falls verfügbar) oder stichprobenartig Dateikopfzeilen auf SPDX-License-Identifier und SPDX-FileCopyrightText prüfen; Ordner LICENSES/ mit allen verwendeten Lizenzen vorhanden und ohne ungenutzte Lizenzen.",
+      "schwere": "niedrig",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "REC-05",
+      "kriterium": "Alle Abhängigkeiten haben Lizenzen, die mit der Projektlizenz und dem Vertriebsweg vereinbar sind (z. B. kein GPL-Code in einer proprietär verteilten App), und eine Lizenzübersicht ist vorhanden.",
+      "warum": "Lizenzinkompatibilität kann zu Unterlassungs- und Schadensersatzansprüchen führen. Copyleft und Attributionspflichten werden bei transitiven Abhängigkeiten oft übersehen.",
+      "pruefung": "Abhängigkeitsmanifeste und Lockfiles lesen; Lizenzen mit Werkzeugen auflisten (z. B. 'npm ls' mit license-checker, 'pip-licenses', 'cargo license', 'go-licenses'); auf GPL/AGPL/SSPL/unbekannt prüfen und gegen Projektlizenz abgleichen.",
+      "schwere": "kritisch",
+      "quellen": ["Q6", "Q8", "Q1"]
+    },
+    {
+      "id": "REC-06",
+      "kriterium": "Lizenzpflichten der eingebundenen Drittcodes (Attribution, Lizenztext-Beilage, NOTICE-Datei, Änderungsvermerke) sind erfüllt, auch für kopierte oder gebündelte Snippets und Vendor-Verzeichnisse.",
+      "warum": "Viele Lizenzen verlangen die Weitergabe von Lizenztext und Urhebervermerken. Kopierte Fremdteile ohne Vermerk verletzen die Lizenz. Ihre Bearbeitung und Veröffentlichung braucht ebenfalls eine Erlaubnis (§ 23 UrhG).",
+      "pruefung": "Verzeichnisse vendor/, third_party/, lib/, static/ sowie gebündelte Minified-Dateien auf mitgelieferte Lizenztexte prüfen; Quelltext nach Fremd-Headern und Verweisen auf Stack Overflow oder Gists durchsuchen; NOTICE/THIRD-PARTY-Datei mit der tatsächlichen Liste abgleichen.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q10", "Q9"]
+    },
+    {
+      "id": "REC-07",
+      "kriterium": "Das Repository enthält keine Dateien (Bilder, Icons, Schriften, Audio, Video, Daten, Beispieltexte), deren Lizenz oder Herkunft ungeklärt oder nicht weiterverteilbar ist; für jede Fremddatei ist Quelle und Lizenz dokumentiert.",
+      "warum": "Eigene Lizenz am Code deckt keine fremden Assets ab. Wer Inhalte hochlädt, muss laut Nutzungsbedingungen das Recht dazu haben und Lizenzen einhalten.",
+      "pruefung": "Assets-Ordner (assets/, public/, images/, fonts/, docs/) auflisten; je Datei Herkunft in ATTRIBUTION/CREDITS/REUSE.toml suchen; EXIF- und Dateimetadaten sowie Dateinamen auf Stockfoto-Wasserzeichen, 'getty', 'shutterstock', Filmstills, kommerzielle Schriften prüfen; Lizenzen der Schriften (.ttf/.otf) nachschlagen.",
+      "schwere": "kritisch",
+      "quellen": ["Q5", "Q1", "Q10"]
+    },
+    {
+      "id": "REC-08",
+      "kriterium": "Name, Repository-Name, Paket-/App-Name, Domain und Logo enthalten keine fremde Marke als Namensbestandteil und erwecken nicht den Eindruck einer offiziellen Verbindung.",
+      "warum": "Markennamen im eigenen Produktnamen können Verwechslungsgefahr und Abmahnungen auslösen. Gängige Leitlinien verbieten Marken im Produktnamen und in der Domain.",
+      "pruefung": "Projektnamen in README, Paketmetadaten, Repo-URL, Store-Listing und Domain mit Markenregistern (DPMAregister, EUIPO TMview, USPTO) abgleichen; auf Muster wie '<Marke>-<Name>' oder '<Marke> Pro' achten; Namenskonflikte auf npm/PyPI/crates.io prüfen.",
+      "schwere": "kritisch",
+      "quellen": ["Q4"]
+    },
+    {
+      "id": "REC-09",
+      "kriterium": "Fremde Marken und Logos in README, Doku und Website werden nur beschreibend/kompatibilitätsbezogen genutzt (z. B. 'für X' oder 'kompatibel mit X'), unverändert, nicht hervorgehoben, mit Marken-Hinweis und ohne Eindruck von Billigung.",
+      "warum": "Sachliche Nennung ist meist zulässig, Logos in eigenem Branding oder Andeutungen von Partnerschaft sind es nicht.",
+      "pruefung": "README, docs/, Website und Screenshots nach fremden Logos (Bilddateien, Badges) und Markennamen durchsuchen; prüfen, ob Logos verändert oder größer als der eigene Name dargestellt sind; Hinweis wie 'X ist eine Marke von Y; dieses Projekt steht in keiner Verbindung zu Y' vorhanden; Brandguidelines des Markeninhabers lesen.",
+      "schwere": "hoch",
+      "quellen": ["Q4"]
+    },
+    {
+      "id": "REC-10",
+      "kriterium": "Das eigene Logo und der Projektname sind eigenes Werk oder ausreichend lizenziert, und es ist dokumentiert, ob die Lizenz auch für Name und Logo gilt (z. B. Markenrichtlinie oder Hinweis, dass keine Markenrechte eingeräumt werden).",
+      "warum": "Code-Lizenzen räumen üblicherweise keine Markenrechte ein. Eine Klarstellung schützt vor Verwechslung durch Forks und verhindert Streit um Logo-Nutzung.",
+      "pruefung": "Logodateien auf Herkunft prüfen (Metadaten, Quellvermerk, ggf. Bildrückwärtssuche); README/TRADEMARK.md auf Hinweis zu Namens- und Logonutzung durch Forks prüfen.",
+      "schwere": "mittel",
+      "quellen": ["Q4", "Q9"]
+    },
+    {
+      "id": "REC-11",
+      "kriterium": "Für jeden genutzten externen Dienst und jede API (z. B. Social-, Karten-, KI-, Video-, Musik-, Zahlungs-APIs) sind die Nutzungsbedingungen gelesen und das Projekt hält sie ein (Zweck, Ratenlimits, Caching/Speicherung, Weitergabe, Branding-Pflichten).",
+      "warum": "Verstöße führen zu Sperrung von Schlüsseln und Konten und können vertragliche Ansprüche auslösen. Bedingungen verbieten oft Scraping, Weiterverkauf oder Umgehung von Limits.",
+      "pruefung": "Alle Hosts/SDKs im Code finden (grep nach URLs, requirements, package.json); je Dienst Developer Terms/ToS und Acceptable-Use-Policy öffnen; mit Funktionen wie Datenspeicherung, Scraping, Umgehung von Limits, Token-Sharing abgleichen; Attributionspflichten (z. B. Logo, Quellenangabe) in der Oberfläche prüfen.",
+      "schwere": "hoch",
+      "quellen": ["Q5"]
+    },
+    {
+      "id": "REC-12",
+      "kriterium": "Im Repository sind keine fremden Zugangsdaten, API-Schlüssel oder Accounts geteilt, und die Doku weist Nutzer:innen an, eigene Schlüssel und Konten zu verwenden.",
+      "warum": "Weitergegebene Tokens verstoßen meist gegen Dienstbedingungen (z. B. Umgehen von Limits) und sind zugleich ein Sicherheitsrisiko.",
+      "pruefung": "Secret-Scan über Arbeitsverzeichnis und Historie (gitleaks, trufflehog); .env.example statt .env; README auf Abschnitt zu eigenen Schlüsseln prüfen.",
+      "schwere": "kritisch",
+      "quellen": ["Q5"]
+    },
+    {
+      "id": "REC-13",
+      "kriterium": "Mit KI generierte Inhalte (Code, Bilder, Texte, Audio) sind gekennzeichnet bzw. in ihrer Herkunft dokumentiert, die Nutzungsbedingungen des KI-Anbieters erlauben die gewählte Verwendung und Lizenz, und die Lizenz wird nicht als sicherer Schutz überschätzt.",
+      "warum": "Rein KI-generierte Ausgaben sind nach Einschätzung des US Copyright Office ohne ausreichenden menschlichen Gestaltungsbeitrag nicht urheberrechtlich schützbar. Eine Lizenz darauf kann daher ins Leere laufen, und Anbieter-Bedingungen können Verwendung einschränken.",
+      "pruefung": "README/CONTRIBUTING und Commit-Hinweise (z. B. 'Co-authored-by', AI-Disclosure) lesen; generierte Assets (Logos, Bilder, Beispieltexte) erfassen und je Anbieter die Ausgabe- und Nutzungsregeln prüfen; Hinweis in der Doku, welche Teile KI-generiert sind.",
+      "schwere": "mittel",
+      "quellen": ["Q3", "Q5"]
+    },
+    {
+      "id": "REC-14",
+      "kriterium": "KI-generierte Code- oder Inhaltsteile enthalten keine erkennbar wörtlich übernommenen Fremdinhalte unter inkompatibler Lizenz (Stichprobe auf auffällige Kopien, Fremd-Header, bekannte Bibliothekscodes).",
+      "warum": "Generierte Ausgaben können fremde geschützte Passagen reproduzieren. Die Verantwortung für Rechte an hochgeladenem Inhalt liegt bei den Veröffentlichenden.",
+      "pruefung": "Auffällig lange, stilistisch abweichende Blöcke per Code-Suche (GitHub Code Search, Textsuche) auf identische Treffer prüfen; Dateien mit Fremd-Lizenzkopfzeilen oder Copyright-Zeilen anderer Personen suchen; ggf. Scanner wie ScanCode einsetzen.",
+      "schwere": "hoch",
+      "quellen": ["Q5", "Q10"]
+    },
+    {
+      "id": "REC-15",
+      "kriterium": "Beiträge Dritter sind rechtlich geklärt: CONTRIBUTING beschreibt, unter welcher Lizenz Beiträge stehen (inbound=outbound) und ob DCO/Sign-off oder CLA verlangt wird.",
+      "warum": "Ohne klare Beitragsbedingungen ist unsicher, ob Beitragende dem Projekt Rechte einräumen. Auf GitHub gilt zwar, dass Beiträge in lizenzierten Repos unter derselben Lizenz stehen, die Doku sollte das aber klar benennen.",
+      "pruefung": "CONTRIBUTING.md und PR-Vorlage lesen; Hinweis auf Lizenz der Beiträge, DCO ('Signed-off-by') oder CLA suchen; bei existierenden Fremdbeiträgen Git-Log auf Autor:innen prüfen und prüfen, ob Lizenzvereinbarung mit der Projektlizenz vorliegt.",
+      "schwere": "niedrig",
+      "quellen": ["Q5", "Q6"]
+    },
+    {
+      "id": "REC-16",
+      "kriterium": "Das Repository enthält keine Bildnisse realer Personen (Fotos, Videos, Screenshots mit Gesichtern oder Profilen, Avatare) ohne dokumentierte Einwilligung oder gesetzlichen Erlaubnisgrund.",
+      "warum": "Bildnisse dürfen nur mit Einwilligung der Abgebildeten verbreitet oder öffentlich gezeigt werden (§ 22 KUG). Ein öffentliches Repository ist Verbreitung.",
+      "pruefung": "Bilddateien, Demo-Videos, GIFs und Screenshots in README/docs sichten; Gesichter, Namen, Profilbilder, Chat- oder Social-Screenshots identifizieren; für Demo-Material Einwilligung/Quelle belegen oder durch synthetische, ausreichend lizenzierte Bilder oder Illustrationen ersetzen.",
+      "schwere": "kritisch",
+      "quellen": ["Q11"]
+    },
+    {
+      "id": "REC-17",
+      "kriterium": "Beispieldaten, Testdaten, Fixtures, Logs und Screenshots enthalten keine echten personenbezogenen Daten (Namen, E-Mail-Adressen, Telefonnummern, IP-Adressen, Kundendaten).",
+      "warum": "Die Veröffentlichung personenbezogener Daten braucht eine Rechtsgrundlage nach DSGVO und ist bei Testdaten fast nie gegeben. Entfernen aus der Git-Historie ist aufwendig.",
+      "pruefung": "Testdaten-Verzeichnisse und Dumps (*.csv, *.json, *.sql, *.log) durchsuchen (grep nach E-Mail-Mustern, Telefonnummern, IPs); Git-Historie mit Secret-/PII-Scanner prüfen; echte Namen und Mailadressen in Commits und Kommentaren beachten.",
+      "schwere": "kritisch",
+      "quellen": ["Q7"]
+    },
+    {
+      "id": "REC-18",
+      "kriterium": "Verarbeitet die Software personenbezogene Daten oder ruft sie externe Dienste mit Nutzerdaten auf (Telemetrie, Analytics, Fehlerberichte, Cloud-APIs), ist dies in README oder einer Datenschutzerklärung beschrieben (was, wohin, Zweck, Abschaltmöglichkeit), und die Datenerhebung ist standardmäßig minimal bzw. opt-in.",
+      "warum": "Wer Daten erhebt oder Nutzer:innen dazu veranlasst, hat Informationspflichten (Art. 13 DSGVO). Die Haushaltsausnahme gilt nicht für Anbieter, die Werkzeuge dafür bereitstellen.",
+      "pruefung": "Code nach Netzwerkaufrufen, Tracking-SDKs, Analytics, Crash-Reportern durchsuchen; ausgehende Anfragen testweise mitschneiden; README/PRIVACY.md auf entsprechende Beschreibung prüfen; Standardeinstellung für Telemetrie prüfen.",
+      "schwere": "hoch",
+      "quellen": ["Q7"]
+    },
+    {
+      "id": "REC-19",
+      "kriterium": "Bei geschäftsmäßiger, in der Regel entgeltlicher Veröffentlichung (App-Store-Eintrag, Webseite, SaaS, Spenden-/Werbefinanzierung) gibt es ein leicht erkennbares, unmittelbar erreichbares, ständig verfügbares Impressum mit Name, ladungsfähiger Anschrift und E-Mail-Adresse (ggf. Rechtsform, Vertretung, Register, USt-IdNr.).",
+      "warum": "§ 5 DDG verlangt diese Angaben für geschäftsmäßige digitale Dienste. Fehlen sie, drohen Abmahnungen und Bußgelder.",
+      "pruefung": "Projektwebseite, GitHub Pages, App-Store-Seiten und Doku-Seiten auf einen Link 'Impressum' von jeder Seite prüfen; Inhalte mit Anforderungen von § 5 DDG abgleichen; für rein private, nicht geschäftsmäßige Repos festhalten, dass die Pflicht nicht greift, und dies im Prüfprotokoll begründen.",
+      "schwere": "hoch",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "REC-20",
+      "kriterium": "Es gibt einen dokumentierten Kontaktweg für Rechtefragen und Meldungen (Sicherheits-/Missbrauchs-/Rechteverletzungsmeldung), z. B. in SECURITY.md, README oder auf der Webseite, mit einer erreichbaren Adresse.",
+      "warum": "Rechteinhaber, Betroffene und Nutzer:innen müssen Verstöße schnell melden können. Das Best-Practices-Badge verlangt dokumentierte Meldewege, und § 5 DDG verlangt schnelle elektronische Kontaktaufnahme für geschäftsmäßige Dienste.",
+      "pruefung": "README, SECURITY.md, CONTRIBUTING und Webseite nach Kontaktadresse bzw. Meldeformular durchsuchen; Adresse auf Erreichbarkeit prüfen; keine privaten Daten ungewollt preisgeben (Kommunikationsadresse statt Privatadresse, soweit zulässig).",
+      "schwere": "mittel",
+      "quellen": ["Q2", "Q6"]
+    },
+    {
+      "id": "REC-21",
+      "kriterium": "Die Lizenz enthält den Haftungs- und Gewährleistungsausschluss (z. B. 'AS IS' bei MIT/Apache), und README oder Doku weisen bei risikobehafteten Funktionen (Datenlöschung, Sicherheit, Medizin/Finanzen, automatisierte Aktionen) auf Haftungsgrenzen hin, ohne mehr zu versprechen, als die Software leistet.",
+      "warum": "Standardlizenzen enthalten den Ausschluss, nach deutschem Recht ist er aber nur eingeschränkt wirksam (bei Vorsatz/grober Fahrlässigkeit, bei unentgeltlicher Überlassung gelten Schenkungsregeln). Zusätzliche, sachliche Warnhinweise und keine übertriebenen Zusagen mindern das Risiko.",
+      "pruefung": "LICENSE auf Disclaimer-Absatz prüfen; README nach Aussagen wie 'sicher', 'garantiert', 'rechtskonform', 'offiziell' durchsuchen und mit Funktionsumfang abgleichen; Warnhinweise bei destruktiven oder sicherheitsrelevanten Funktionen ergänzen.",
+      "schwere": "mittel",
+      "quellen": ["Q9", "Q8"]
+    },
+    {
+      "id": "REC-22",
+      "kriterium": "Die Doku enthält keine rechtlich bindend wirkenden Behauptungen über Dritte (z. B. 'offizielle', 'zertifizierte', 'von X unterstützte' Software) ohne Beleg oder Genehmigung, und Aussagen über Kompatibilität sind nachprüfbar.",
+      "warum": "Nach Markenleitlinien darf Fair-Use-Nennung keine Billigung oder Zertifizierung durch den Markeninhaber suggerieren. Falsche Behauptungen können irreführend oder markenrechtlich relevant sein.",
+      "pruefung": "README, Website, Store-Beschreibung und Paketbeschreibung nach den Begriffen 'official', 'offiziell', 'certified', 'zertifiziert', 'partner', 'approved' durchsuchen; Belege oder Genehmigungen anfordern, sonst streichen oder durch neutrale Formulierungen ersetzen.",
+      "schwere": "mittel",
+      "quellen": ["Q4"]
+    },
+    {
+      "id": "REC-23",
+      "kriterium": "Veröffentlichte Texte, Commit-Nachrichten, Issues, Kommentare und Doku enthalten keine nicht freigegebenen privaten oder vertraulichen Informationen über Personen, Arbeitgeber oder Kunden (interne Namen, Chatverläufe, Verträge) und keine beleidigenden oder herabsetzenden Aussagen über Namentlich genannte.",
+      "warum": "Persönlichkeitsrechte und Geheimnisschutz gelten auch im Code-Repository. Veröffentlichte Inhalte bleiben durch Forks und Archive dauerhaft zugänglich.",
+      "pruefung": "Quelltext, Kommentare, Doku und Git-Log nach Personennamen, internen Hostnamen, Firmennamen, 'confidential', 'intern', 'TODO <Name>' durchsuchen; Chatprotokolle und Screenshots sichten; ggf. Historie bereinigen, bevor veröffentlicht wird.",
+      "schwere": "hoch",
+      "quellen": ["Q7", "Q5"]
+    }
+  ]
+}

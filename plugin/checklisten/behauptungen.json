@@ -1,0 +1,204 @@
+{
+  "bereich": "behauptungen",
+  "titel": "Korrekte Behauptungen",
+  "stand": "2026-11-28",
+  "geltungsbereich": "Open-Source-Repositories, Tools, Plugins, Bibliotheken und kleine Apps, deren README, Doku, Beschreibungen, UI-Texte und Kommentare Aussagen über Funktionen, Kosten, Sicherheit, Plattformen und Nutzung machen.",
+  "quellen": [
+    { "id": "Q1", "titel": "GitHub Docs: About READMEs", "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" },
+    { "id": "Q2", "titel": "FTC: Advertising FAQs - A Guide for Small Business (Wahrheitsgehalt und Belegpflicht von Werbeaussagen)", "url": "https://www.ftc.gov/business-guidance/resources/advertising-faqs-guide-small-business" },
+    { "id": "Q3", "titel": "Python Packaging User Guide: Writing your pyproject.toml", "url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/" },
+    { "id": "Q4", "titel": "npm Docs: package.json (engines, os, cpu, license, bin)", "url": "https://docs.npmjs.com/cli/v10/configuring-npm/package-json" },
+    { "id": "Q5", "titel": "Semantic Versioning 2.0.0", "url": "https://semver.org/" },
+    { "id": "Q6", "titel": "OpenSSF Best Practices Badge: FLOSS Best Practices Criteria (Passing)", "url": "https://bestpractices.dev/criteria/0" },
+    { "id": "Q7", "titel": "FTC Business Blog: Zoom's unfair and deceptive security practices (2020)", "url": "https://ftc.gov/news-events/blogs/business-blog/2020/11/zooming-zooms-unfair-deceptive-security-practices-more-about" },
+    { "id": "Q8", "titel": "Keep a Changelog 1.1.0", "url": "https://keepachangelog.com/en/1.1.0/" },
+    { "id": "Q9", "titel": "Python Docs: doctest - Test interactive Python examples", "url": "https://docs.python.org/3/library/doctest.html" },
+    { "id": "Q10", "titel": "OpenSSF Best Practices Badge: Criteria Discussion (documentation_current)", "url": "https://www.bestpractices.dev/criteria_discussion" }
+  ],
+  "punkte": [
+    {
+      "id": "BEH-01",
+      "kriterium": "Jede im README und in der Projektbeschreibung genannte Kernfunktion ist im Code tatsächlich implementiert und lauffähig.",
+      "warum": "Nicht eingelöste Funktionsversprechen sind Fehlinformation, führen zu Fehlentscheidungen der Nutzer und können als irreführende Angabe gelten.",
+      "pruefung": "Alle Funktionsaussagen aus README, Repo-Beschreibung, Paket-Metadaten und Website als Liste extrahieren. Zu jeder die implementierende Stelle im Code finden und die Funktion einmal ausführen oder per Test belegen. Nicht auffindbare Funktionen als Verstoß werten.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q2", "Q6"]
+    },
+    {
+      "id": "BEH-02",
+      "kriterium": "Geplante, experimentelle oder nur teilweise umgesetzte Funktionen sind in README und UI klar als solche gekennzeichnet und nicht als fertig dargestellt.",
+      "warum": "Wer Unfertiges als fertig darstellt, weckt falsche Erwartungen; Aussagen dürfen nicht durch Weglassen einen falschen Eindruck erzeugen.",
+      "pruefung": "Nach TODO, FIXME, NotImplemented, Stub, Mock, Platzhalter und deaktivierten Menüpunkten suchen (z. B. grep -rniE 'TODO|FIXME|not implemented|stub|mock|coming soon'). Prüfen, ob die zugehörigen Funktionen in README oder UI ohne Vorbehalt beworben werden.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q6"]
+    },
+    {
+      "id": "BEH-03",
+      "kriterium": "Das README beschreibt knapp und zutreffend, was die Software tut, und ihre Grenzen (was sie nicht tut) sind benannt, soweit Nutzer sonst Gegenteiliges annehmen würden.",
+      "warum": "Eine präzise Kurzbeschreibung ist Grundlage jeder Nutzungsentscheidung und gehört zu den anerkannten Mindestanforderungen für Projektdokumentation.",
+      "pruefung": "Erste Absätze des README lesen und mit dem tatsächlichen Verhalten (Einstiegspunkt, Hauptmodule) abgleichen. Prüfen, ob bekannte Einschränkungen (Issues, Code-Kommentare, Tests mit skip) im README erwähnt sind.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q6"]
+    },
+    {
+      "id": "BEH-04",
+      "kriterium": "Die Installationsanweisungen funktionieren auf einem frischen System Schritt für Schritt ohne undokumentierte Vorbedingungen.",
+      "warum": "Fehlerhafte Installationsanleitungen machen die Software für neue Nutzer faktisch unbrauchbar.",
+      "pruefung": "In einem sauberen Container, einer VM oder einem neuen Verzeichnis ohne bestehende Umgebung die Anleitung wörtlich ausführen (Klonen, Abhängigkeiten, Build, Start). Jeden Fehler, jeden unbenannten Zusatzschritt (Umgebungsvariablen, Systempakete, Tools, API-Schlüssel) notieren.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q6"]
+    },
+    {
+      "id": "BEH-05",
+      "kriterium": "Alle im README genannten Befehle, Skripte, Dateipfade, Umgebungsvariablen und Konfigurationsschlüssel existieren in der genannten Schreibweise im Repository.",
+      "warum": "Veraltete oder falsch geschriebene Namen führen zu Fehlern und belegen, dass die Doku nicht mit dem Code Schritt gehalten hat.",
+      "pruefung": "Befehle und Pfade aus README und docs/ extrahieren; Existenz mit ls bzw. grep prüfen (package.json scripts, Makefile-Targets, pyproject-Entry-Points, CLI --help, Namen von Env-Variablen im Code). Relative Links auf Repo-Dateien auf Gültigkeit testen.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q6", "Q10"]
+    },
+    {
+      "id": "BEH-06",
+      "kriterium": "Alle Codebeispiele in README und Doku laufen unverändert und liefern die dokumentierte Ausgabe.",
+      "warum": "Beispiele werden am häufigsten kopiert; veraltete Beispiele sind die häufigste Quelle von Frustration und Fehlbedienung.",
+      "pruefung": "Jedes Beispiel in eine Testdatei kopieren und mit der aktuellen Version ausführen; Ausgabe mit der dokumentierten vergleichen. Prüfen, ob Beispiele automatisiert getestet werden (z. B. doctest, Doku-Tests in CI) und ob importierte Namen und Signaturen existieren.",
+      "schwere": "hoch",
+      "quellen": ["Q9", "Q6", "Q10"]
+    },
+    {
+      "id": "BEH-07",
+      "kriterium": "Die dokumentierte Schnittstelle (CLI-Optionen, API-Funktionen, Konfiguration, Ein- und Ausgabeformate) stimmt mit der tatsächlichen Implementierung überein.",
+      "warum": "Referenzdokumentation, die vom Code abweicht, führt zu falschem Gebrauch und Fehlern bei Integratoren.",
+      "pruefung": "CLI mit --help ausführen und mit der Doku vergleichen; öffentliche Funktionen, Parameter, Defaultwerte und Rückgabetypen im Code gegen die Referenz abgleichen. Dokumentierte, aber nicht vorhandene Optionen und vorhandene, aber undokumentierte öffentliche Optionen notieren.",
+      "schwere": "hoch",
+      "quellen": ["Q5", "Q6"]
+    },
+    {
+      "id": "BEH-08",
+      "kriterium": "Angegebene unterstützte Plattformen (Betriebssysteme, Architekturen) stimmen mit Paket-Metadaten, CI-Matrix und tatsächlich getesteter Lauffähigkeit überein.",
+      "warum": "Eine behauptete, aber nicht funktionierende Plattformunterstützung führt zu unbrauchbarer Software für die betroffenen Nutzer.",
+      "pruefung": "Plattformangaben im README mit CI-Konfiguration (.github/workflows matrix), Feldern wie os/cpu (npm) oder Classifiers (Python) vergleichen. Auf Plattformen ohne CI-Abdeckung nach hartkodierten Pfaden, Shell-spezifischen Befehlen, Bibliotheken ohne Binärpaket suchen.",
+      "schwere": "hoch",
+      "quellen": ["Q4", "Q3"]
+    },
+    {
+      "id": "BEH-09",
+      "kriterium": "Angegebene Mindestversionen von Laufzeit und Toolchain (z. B. Python, Node.js, Compiler) stimmen mit den maschinenlesbaren Angaben überein und sind tatsächlich lauffähig.",
+      "warum": "Falsche Versionsangaben führen zu Installationsabbrüchen oder zu Fehlern erst zur Laufzeit; Felder wie engines sind teils nur Warnungen und müssen deshalb stimmen.",
+      "pruefung": "README-Angabe mit requires-python, engines, .nvmrc, .python-version, go.mod, rust-version und CI-Matrix abgleichen. Tests oder Start mit der behaupteten Mindestversion ausführen (z. B. per Container oder Versionsmanager) und auf neuere Sprachfeatures achten.",
+      "schwere": "mittel",
+      "quellen": ["Q3", "Q4"]
+    },
+    {
+      "id": "BEH-10",
+      "kriterium": "Die genannten Abhängigkeiten, Extras und Systemvoraussetzungen sind vollständig und stimmen mit Manifest und Lockfile überein; Abhängigkeiten, die der Code importiert, sind deklariert.",
+      "warum": "Unvollständige Abhängigkeitsangaben führen zu Installationen, die nur auf dem Entwicklerrechner laufen.",
+      "pruefung": "Importe im Code mit dependencies/optional-dependencies im Manifest vergleichen (z. B. mit Tools wie deptry, depcheck oder pip check). In frischer Umgebung installieren und Smoke-Test ausführen. Im README genannte Extras (z. B. pip install paket[gui]) auf Existenz prüfen.",
+      "schwere": "mittel",
+      "quellen": ["Q3", "Q4"]
+    },
+    {
+      "id": "BEH-11",
+      "kriterium": "Jede Sicherheitszusage (z. B. verschlüsselt, Ende-zu-Ende, sicher, keine Daten verlassen das Gerät, geprüft) ist durch den Code belegbar und in Verfahren, Algorithmus und Reichweite exakt formuliert.",
+      "warum": "Falsche Sicherheitsaussagen schaden Nutzern direkt und gelten bei Behörden als irreführend, wie der FTC-Fall Zoom (Ende-zu-Ende- und AES-256-Behauptung nicht zutreffend) zeigt.",
+      "pruefung": "Alle Sicherheitsbegriffe in README, UI und Website suchen (grep -rniE 'secure|encrypt|end-to-end|private|safe|audit|AES|zero.knowledge'). Zu jeder die Implementierung prüfen: Algorithmus, Schlüssellänge, wer hält die Schlüssel, ob Daten unverschlüsselt gespeichert oder übertragen werden. Nicht belegbare Aussagen streichen oder präzisieren.",
+      "schwere": "kritisch",
+      "quellen": ["Q7", "Q2"]
+    },
+    {
+      "id": "BEH-12",
+      "kriterium": "Datenschutzaussagen (z. B. keine Telemetrie, keine Datenweitergabe, lokale Verarbeitung, kein Tracking) stimmen mit dem tatsächlichen Netzwerk- und Speicherverhalten überein.",
+      "warum": "Wer Datenschutz zusagt und anders handelt, riskiert rechtliche Folgen und verliert das Vertrauen der Nutzer.",
+      "pruefung": "Nach ausgehenden Netzwerkaufrufen suchen (HTTP-Clients, Analytics-/Telemetrie-SDKs, Fonts/CDNs, Fehlerberichte) und die Zusage damit abgleichen. Optional die App mit einem Proxy oder Netzwerkmonitor laufen lassen. Prüfen, welche Daten lokal gespeichert oder an Dritte übertragen werden und ob das dokumentiert ist.",
+      "schwere": "kritisch",
+      "quellen": ["Q7", "Q2"]
+    },
+    {
+      "id": "BEH-13",
+      "kriterium": "Aussagen wie getestet, auditiert, zertifiziert, konform oder Abzeichen (Badges) sind nachweisbar wahr und verweisen auf einen aktuellen Beleg.",
+      "warum": "Nicht belegte Qualitäts- oder Prüfzusagen sind eine Behauptung ohne Beleg; die FTC verlangt vorab eine nachvollziehbare Grundlage für Aussagen.",
+      "pruefung": "Alle Badges (Build, Coverage, Scorecard, Best-Practices-Badge, Lizenz) im README prüfen: führen sie zu einem echten, aktuellen Ergebnis und zeigt das Repository den behaupteten Stand? Aussagen wie 'audited' oder 'production-ready' mit Auditbericht, Testbericht oder CI-Ergebnis belegen oder entfernen.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q6"]
+    },
+    {
+      "id": "BEH-14",
+      "kriterium": "Kosten-, Preis- und Lizenzaussagen (kostenlos, Open Source, keine versteckten Kosten) sind zutreffend; Kosten für Nutzer durch kostenpflichtige Dienste, API-Schlüssel oder Limits sind offengelegt.",
+      "warum": "Irreführende Preisangaben sind eine wesentliche Täuschung; Open-Source-Aussagen müssen mit der tatsächlichen Lizenz übereinstimmen.",
+      "pruefung": "README-Aussagen zu 'free' oder 'open source' mit LICENSE-Datei und Lizenzfeld in den Paket-Metadaten (SPDX-Kennung) vergleichen. Im Code nach kostenpflichtigen externen APIs, Cloud-Diensten, Bezahlschranken oder Nutzungslimits suchen und prüfen, ob diese in der Doku genannt sind.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q4"]
+    },
+    {
+      "id": "BEH-15",
+      "kriterium": "Leistungsangaben (schnell, skalierbar, Benchmarks, Speicherbedarf, Grenzen) sind mit reproduzierbaren Messungen belegt, nennen Messbedingungen und sind aktuell.",
+      "warum": "Messbare Superlative ohne Belegbasis sind nicht überprüfbar und irreführend; veraltete Zahlen verfälschen Vergleiche.",
+      "pruefung": "Zahlen und Vergleiche im README suchen (x-mal schneller, Millisekunden, unterstützte Dateigrößen). Prüfen, ob Benchmark-Skripte, Hardware, Version und Datensatz angegeben sind, und eine Messung nachvollziehen. Unbelegte Superlative streichen oder qualifizieren.",
+      "schwere": "mittel",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BEH-16",
+      "kriterium": "Die in Metadaten und Doku angegebene Version stimmt in README, Paket-Manifest, Changelog, Tags und Release überein, und Breaking Changes sind kenntlich gemacht.",
+      "warum": "Abweichende Versionsangaben verwirren Nutzer; SemVer verlangt eine erkennbare öffentliche API und unveränderliche Releases.",
+      "pruefung": "Versionsnummer in package.json/pyproject.toml/Cargo.toml, Changelog-Kopf, Git-Tags und Release-Seite vergleichen. Prüfen, ob die Änderung zwischen den Versionen zur SemVer-Stufe passt (z. B. entfernte API nur mit Major-Erhöhung; 0.x deutlich als instabil gekennzeichnet).",
+      "schwere": "mittel",
+      "quellen": ["Q5", "Q8"]
+    },
+    {
+      "id": "BEH-17",
+      "kriterium": "Der Changelog bzw. die Release-Notes geben zu jeder Version Datum und tatsächliche Änderungen an, nennen Deprecations, Entfernungen und Breaking Changes sowie behobene bekannte Sicherheitslücken.",
+      "warum": "Nutzer entscheiden anhand der Release-Notes über Updates; fehlende Hinweise auf Breaking Changes oder Sicherheitsfixes führen zu Ausfällen oder ungepatchten Systemen.",
+      "pruefung": "CHANGELOG.md oder GitHub-Releases lesen und mit git log zwischen den Tags vergleichen. Prüfen auf ISO-Datum, Einträge für jede Version, Markierung zurückgezogener Versionen ([YANKED]) und Nennung behobener CVEs.",
+      "schwere": "mittel",
+      "quellen": ["Q8", "Q6", "Q5"]
+    },
+    {
+      "id": "BEH-18",
+      "kriterium": "Code-Kommentare, Docstrings und Hilfetexte beschreiben das aktuelle Verhalten der jeweiligen Funktion und enthalten keine veralteten oder widersprüchlichen Aussagen.",
+      "warum": "Irreführende Kommentare verleiten zu Fehlern bei Wartung und Nutzung; Doku soll laufend konsistent zum Code gehalten werden.",
+      "pruefung": "Stichprobe an öffentlichen Funktionen und zentralen Modulen: Kommentar bzw. Docstring mit Signatur, Defaultwerten, Fehlerverhalten und Rückgabe vergleichen. Kommentare mit Verweisen auf entfernte Funktionen, alte Dateinamen oder 'temporary' und 'for now' prüfen. Doku-Tests (z. B. doctest) ausführen.",
+      "schwere": "niedrig",
+      "quellen": ["Q9", "Q10"]
+    },
+    {
+      "id": "BEH-19",
+      "kriterium": "UI-Texte, Fehlermeldungen, Statusanzeigen und Bestätigungen sagen wahr, was passiert (z. B. 'gespeichert', 'gelöscht', 'gesendet', 'verschlüsselt') und beruhen auf einem tatsächlich erfolgten Vorgang.",
+      "warum": "Eine UI, die Erfolg meldet, ohne dass er eingetreten ist, täuscht Nutzer und kann Datenverlust oder falsches Sicherheitsgefühl verursachen.",
+      "pruefung": "Alle Erfolgs-, Lösch- und Sicherheitsmeldungen im Code suchen und prüfen, ob sie erst nach erfolgreichem Abschluss (Rückgabewert, Fehlerbehandlung) angezeigt werden. Fehlerpfade provozieren (Netzwerk aus, Schreibfehler) und prüfen, ob die UI weiterhin Erfolg meldet. Simulierte Daten oder Demo-Modi müssen als solche gekennzeichnet sein.",
+      "schwere": "hoch",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BEH-20",
+      "kriterium": "Lizenzangaben in README, Paket-Metadaten und LICENSE-Datei sind identisch und beschreiben die tatsächlich geltende Lizenz, ebenso Namens- und Urheberangaben.",
+      "warum": "Widersprüchliche Lizenzangaben schaffen Rechtsunsicherheit für Nutzer und Weiterverwender.",
+      "pruefung": "LICENSE-Text, license-Feld (SPDX-Ausdruck) in package.json/pyproject.toml, Lizenz-Badge und README-Aussage miteinander vergleichen. Auf Dateien mit abweichenden Lizenzköpfen oder eingebundenen Fremdcode-Lizenzen achten.",
+      "schwere": "kritisch",
+      "quellen": ["Q4", "Q6"]
+    },
+    {
+      "id": "BEH-21",
+      "kriterium": "Aussagen über Beteiligte und Herkunft (Offizielle Unterstützung, Partnerschaft, Kompatibilität mit Marken, Endorsements, Nutzerzahlen, Referenzen) sind wahr und belegbar.",
+      "warum": "Erfundene Empfehlungen, Kundenlogos oder Kompatibilitätszusagen sind irreführend und können Marken- und Wettbewerbsrecht verletzen.",
+      "pruefung": "README und Website nach Logos, Zitaten, Nutzerzahlen ('von X Firmen genutzt'), 'official' und 'compatible with' durchsuchen. Für jede Angabe eine Quelle oder Genehmigung finden; Marken- und Disclaimer-Hinweise ('nicht verbunden mit ...') prüfen.",
+      "schwere": "hoch",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BEH-22",
+      "kriterium": "Die Kurzbeschreibung (Repo-Beschreibung, Paket-Metadaten, Store-Eintrag) und die Schlagworte stimmen mit dem Funktionsumfang und der Reife der Software überein (z. B. Development-Status, Stable/Beta).",
+      "warum": "Metadaten werden von Paketindizes und Suchen angezeigt und prägen die Erwartung vor dem Lesen des README.",
+      "pruefung": "description, keywords, classifiers (z. B. 'Development Status'), Repo-Topics und Store-Texte mit README und Code vergleichen; auf übertriebene Reife-Angaben ('Production/Stable') bei fehlenden Tests und Versionsnummer 0.x achten.",
+      "schwere": "niedrig",
+      "quellen": ["Q3", "Q1"]
+    },
+    {
+      "id": "BEH-23",
+      "kriterium": "Das README und alle verlinkten Ressourcen (Dokumentation, Download-Links, Demo, Issues) sind erreichbar, verwenden HTTPS und verweisen auf die aktuelle Version.",
+      "warum": "Tote oder unsichere Links machen die behaupteten Ressourcen unzugänglich und können Nutzer zu manipulierten Downloads führen.",
+      "pruefung": "Alle URLs aus README, docs/ und Metadaten extrahieren und per Linkchecker (z. B. lychee) abrufen. Auf http:// statt https://, Verweise auf archivierte Repositories und auf Download-Links zu veralteten Versionen achten.",
+      "schwere": "niedrig",
+      "quellen": ["Q6", "Q1"]
+    }
+  ]
+}

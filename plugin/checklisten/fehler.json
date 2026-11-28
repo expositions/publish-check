@@ -1,0 +1,192 @@
+{
+  "bereich": "fehler",
+  "titel": "Fehler & Bugs",
+  "stand": "2026-11-28",
+  "geltungsbereich": "Open-Source-Repositories, Tools, Plugins, Bibliotheken und kleine Apps vor der Veröffentlichung, unabhängig von Sprache und Plattform.",
+  "quellen": [
+    { "id": "Q1", "titel": "OpenSSF Best Practices Badge – Kriterien (Tests, Warnungen, statische/dynamische Analyse, Fehlerbehebung)", "url": "https://www.bestpractices.dev/en/criteria/0" },
+    { "id": "Q2", "titel": "OpenSSF Scorecard – Checks (Fuzzing, SAST, CI-Tests, Vulnerabilities, Binary-Artifacts)", "url": "https://github.com/ossf/scorecard/blob/main/docs/checks.md" },
+    { "id": "Q3", "titel": "CWE Top 25 Most Dangerous Software Weaknesses 2024", "url": "https://cwe.mitre.org/top25/archive/2024/2024_top25_list.html" },
+    { "id": "Q4", "titel": "OWASP Error Handling Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html" },
+    { "id": "Q5", "titel": "GitHub Docs – Run job variations (Matrix-Strategie, fail-fast)", "url": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations" },
+    { "id": "Q6", "titel": "OSS-Fuzz – Accepting new projects", "url": "https://google.github.io/oss-fuzz/getting-started/accepting-new-projects/" }
+  ],
+  "punkte": [
+    {
+      "id": "BUG-01",
+      "kriterium": "Das Projekt lässt sich aus einem frischen Checkout anhand der dokumentierten Schritte installieren/bauen und starten, ohne Fehlermeldung.",
+      "warum": "Ist schon der Erststart gebrochen, ist die Software für Nutzende unbrauchbar.",
+      "pruefung": "README/INSTALL lesen, in einem leeren Verzeichnis klonen (git clone) und genau die dokumentierten Befehle ausführen; Exit-Codes und Fehlerausgaben prüfen; fehlende, nicht dokumentierte Voraussetzungen (Tools, Umgebungsvariablen, Dateien) notieren.",
+      "schwere": "kritisch",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-02",
+      "kriterium": "Die Kernfunktionen laufen im Hauptanwendungsfall fehlerfrei durch (Smoke-Test der in der Doku beworbenen Funktionen).",
+      "warum": "Beworbene, aber nicht funktionierende Funktionen sind eine deutliche Fehlfunktion bzw. Fehlinformation.",
+      "pruefung": "Die Beispiele und Befehle aus README/Doku nacheinander ausführen und Ausgabe mit der beschriebenen vergleichen; Beispielcode im Ordner examples/ oder docs/ ausführen; Abweichungen als Fehler notieren.",
+      "schwere": "hoch",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-03",
+      "kriterium": "Es existiert eine automatisierte Testsuite, und die Dokumentation beschreibt, wie sie ausgeführt wird.",
+      "warum": "Ohne reproduzierbare Tests sind Regressionen und Fehler vor der Veröffentlichung kaum zu entdecken.",
+      "pruefung": "Nach Verzeichnissen test/, tests/, spec/, __tests__ oder *_test.* suchen; in README/CONTRIBUTING den Hinweis zum Testlauf prüfen; bei fehlendem Testcode für ein Projekt mit nennenswerter Logik als Mangel werten.",
+      "schwere": "hoch",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-04",
+      "kriterium": "Die Testsuite ist mit dem sprachüblichen Standardbefehl ausführbar (z. B. npm test, pytest, cargo test, go test ./..., mvn test, ctest) und läuft in einer frischen Umgebung grün durch.",
+      "warum": "Nicht ausführbare oder fehlschlagende Tests verlieren ihren Wert und signalisieren ungeprüften Code.",
+      "pruefung": "Den Standardbefehl im frischen Klon ausführen; Anzahl bestandener/fehlgeschlagener/übersprungener Tests notieren; prüfen, dass Tests keine privaten Dateien, Zugangsdaten, Netzwerk oder lokale Pfade des Autors voraussetzen.",
+      "schwere": "hoch",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-05",
+      "kriterium": "Tests werden nicht stillschweigend ausgelassen: keine massenhaft deaktivierten, auskommentierten oder als skip/xfail/ignore markierten Tests ohne dokumentierten Grund, und Tests enthalten echte Prüfungen (Assertions).",
+      "warum": "Eine grüne Suite, die nichts prüft, täuscht Qualität vor.",
+      "pruefung": "Per Suche nach skip, xfail, @Ignore, .only, #[ignore], TODO in Testdateien Treffer sichten; Stichprobe von Testdateien auf fehlende Assertions und auf Tests, die immer bestehen, prüfen.",
+      "schwere": "mittel",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-06",
+      "kriterium": "Neue Funktionalität und behobene Fehler sind durch Tests abgedeckt; es gibt eine erkennbare Praxis, Tests bei Änderungen zu ergänzen.",
+      "warum": "Regressionstests verhindern, dass behobene Fehler zurückkehren.",
+      "pruefung": "git log der letzten größeren Änderungen und Fixes ansehen und prüfen, ob Testdateien mitgeändert wurden; CONTRIBUTING auf eine Testrichtlinie prüfen; ggf. Coverage-Bericht (z. B. coverage, cargo llvm-cov, go test -cover) erzeugen und kritische Pfade ansehen.",
+      "schwere": "mittel",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-07",
+      "kriterium": "Eine CI-Konfiguration führt Build und Tests bei Pull Requests und Pushes automatisch aus, und der letzte Lauf auf dem Hauptzweig ist erfolgreich.",
+      "warum": "Kontinuierliche Integration macht Fehler früh sichtbar; ein dauerhaft roter Hauptzweig ist ein Qualitätsmangel.",
+      "pruefung": ".github/workflows/, .gitlab-ci.yml o. Ä. lesen und auf Build-/Test-Schritte prüfen; Status des letzten Laufs im Repository (Actions/Badge) ansehen; prüfen, dass Testschritte nicht mit continue-on-error oder || true neutralisiert sind.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "BUG-08",
+      "kriterium": "Das Projekt baut und testet ohne Warnungen mit aktivierten Compiler-Warnungen, Linter oder strengem Sprachmodus, und gemeldete Warnungen sind behoben oder begründet unterdrückt.",
+      "warum": "Viele Fehlerklassen (nicht initialisierte Variablen, Typfehler, ungenutzte Ergebnisse) werden bereits von Warnungen und Lintern gefunden.",
+      "pruefung": "Konfiguration prüfen (z. B. -Wall -Wextra, tsconfig strict, ruff/flake8, eslint, clippy, golangci-lint, SwiftLint) und Linter ausführen; Anzahl der Meldungen notieren; Unterdrückungen (noqa, eslint-disable, #pragma, @SuppressWarnings, allow(...)) auf Begründung prüfen.",
+      "schwere": "mittel",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-09",
+      "kriterium": "Mindestens ein statisches Analysewerkzeug über Compiler-Warnungen hinaus (z. B. CodeQL, Semgrep, SonarQube, Bandit, gosec, cppcheck) wird vor Releases oder automatisch bei Änderungen ausgeführt, und mittlere oder schwerere Befunde sind behoben.",
+      "warum": "Statische Analyse findet Fehler und Schwachstellen, die Tests nicht erreichen; offene schwere Befunde sind ein Risiko für Nutzende.",
+      "pruefung": "CI-Workflows auf CodeQL/Semgrep/Sonar o. Ä. prüfen oder das Werkzeug lokal laufen lassen; Ergebnisse (z. B. Code-Scanning-Alerts) sichten; offene Befunde mit Schwere mittel oder höher aufführen.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q2"]
+    },
+    {
+      "id": "BUG-10",
+      "kriterium": "Bei speicherunsicheren Sprachen (C/C++ u. Ä.) oder parsenden Komponenten für nicht vertrauenswürdige Eingaben werden Fuzzing, Property-Based-Tests oder Sanitizer (ASan/UBSan/TSan) eingesetzt.",
+      "warum": "Speicherfehler wie Out-of-bounds-Zugriffe und Use-after-free stehen konstant an der Spitze gefährlicher Schwachstellen.",
+      "pruefung": "Bei C/C++/unsafe-Rust auf Sanitizer-Flags im Build und Fuzz-Targets (fuzz/, libFuzzer, cargo-fuzz, OSS-Fuzz/ClusterFuzzLite) prüfen; ein Testlauf mit -fsanitize=address,undefined durchführen; bei speichersicheren Sprachen als nicht zutreffend vermerken.",
+      "schwere": "hoch",
+      "quellen": ["Q1", "Q2", "Q3", "Q6"]
+    },
+    {
+      "id": "BUG-11",
+      "kriterium": "Eingaben (Argumente, Dateien, Netzwerkdaten, Konfiguration) werden validiert, und ungültige Eingaben führen zu einer verständlichen Fehlermeldung statt zu Absturz oder undefiniertem Verhalten.",
+      "warum": "Unzureichende Eingabevalidierung (CWE-20) ist eine der häufigsten Ursachen für Abstürze und Sicherheitslücken.",
+      "pruefung": "Die Anwendung mit fehlenden, leeren, falsch typisierten, extrem langen und fehlerhaft formatierten Eingaben aufrufen (z. B. leere Datei, ungültiges JSON, falscher Pfad); Verhalten und Exit-Code prüfen; Code der Eingabeschnittstellen auf Validierung lesen.",
+      "schwere": "hoch",
+      "quellen": ["Q3"]
+    },
+    {
+      "id": "BUG-12",
+      "kriterium": "Randfälle sind behandelt: leere Mengen, Null/None, Grenzwerte, Zahlenüberlauf, Division durch null, Unicode, sehr große Dateien und Pfade mit Leerzeichen oder Sonderzeichen.",
+      "warum": "Null-Dereferenzierung und Integer-Überlauf zählen zu den bekannten Top-Schwächen und führen zu Abstürzen oder falschen Ergebnissen.",
+      "pruefung": "Zentrale Funktionen mit Grenz- und Sonderwerten aufrufen (0, -1, Maximalwert, leerer String, Nicht-ASCII-Zeichen, Pfad mit Leerzeichen); Code auf ungeprüfte Zugriffe (Index, Optional/Null, unwrap/force-unwrap, Casts) durchsuchen und Tests dazu suchen.",
+      "schwere": "mittel",
+      "quellen": ["Q3"]
+    },
+    {
+      "id": "BUG-13",
+      "kriterium": "Fehler werden nicht verschluckt: keine leeren catch/except-Blöcke, ignorierten Rückgabewerte oder Fehler, die ohne Meldung weiterlaufen; Fehler führen zu einem korrekten Exit-Code bzw. zu einer Fehlerrückgabe.",
+      "warum": "Verschluckte Fehler führen zu stillem Datenverlust und schwer auffindbaren Folgefehlern.",
+      "pruefung": "Per Suche nach catch {}, except: pass, _ = err, unwrap_or_default, 2>/dev/null und ähnlichen Mustern sichten; einen Fehlerfall provozieren (z. B. schreibgeschütztes Zielverzeichnis) und Exit-Code und Meldung prüfen.",
+      "schwere": "hoch",
+      "quellen": ["Q4", "Q1"]
+    },
+    {
+      "id": "BUG-14",
+      "kriterium": "Unerwartete Fehler werden zentral abgefangen und liefern Nutzenden eine allgemeine Meldung ohne interne Details (Stacktraces, Pfade, SQL, Zugangsdaten); die Details stehen nur im Log.",
+      "warum": "Detaillierte Fehlerausgaben verraten Implementierungsdetails und erleichtern Angriffe; zugleich sind rohe Stacktraces für Nutzende unbrauchbar.",
+      "pruefung": "Einen Fehler provozieren (ungültige Anfrage, nicht erreichbarer Dienst) und die Ausgabe/HTTP-Antwort prüfen; im Code nach globalem Fehlerhandler (Middleware, Exception-Handler, main-Wrapper) suchen; Debug-Modus ist in der Standardkonfiguration aus.",
+      "schwere": "mittel",
+      "quellen": ["Q4", "Q3"]
+    },
+    {
+      "id": "BUG-15",
+      "kriterium": "Ressourcen (Dateien, Sockets, Datenbankverbindungen, Prozesse, Temporärdateien, Speicher) werden auch im Fehlerfall zuverlässig freigegeben (with/using/defer/RAII/try-finally) und wachsen im Dauerbetrieb nicht unbegrenzt.",
+      "warum": "Ressourcenlecks und unkontrollierter Ressourcenverbrauch (CWE-400) führen bei längerer Laufzeit zu Abstürzen oder Ausfällen.",
+      "pruefung": "Code auf open/connect/malloc/spawn ohne zugehöriges close/free/defer durchsuchen; bei Diensten oder Schleifen Speicher und offene Dateideskriptoren über einen längeren Lauf beobachten (z. B. lsof, Task-Manager, Valgrind/LeakSanitizer); Caches, Queues und Puffer auf Obergrenzen prüfen; Temporärdateien werden aufgeräumt.",
+      "schwere": "hoch",
+      "quellen": ["Q3", "Q1"]
+    },
+    {
+      "id": "BUG-16",
+      "kriterium": "Gemeinsam genutzter veränderlicher Zustand in nebenläufigem Code (Threads, async, Worker, Prozesse) ist synchronisiert; es gibt keine erkennbaren Race Conditions, Deadlocks oder ungesicherten globalen Variablen.",
+      "warum": "Nebenläufigkeitsfehler treten sporadisch auf, beschädigen Daten und sind nach der Veröffentlichung schwer zu reproduzieren.",
+      "pruefung": "Nebenläufigen Code lesen (Locks, Atomics, Channels, geteilte Globals); Tests mit Race-Detektor ausführen (go test -race, -fsanitize=thread, Java/Rust-Werkzeuge wie Loom oder Miri, wo passend); Tests mehrfach wiederholen, um Flakiness aufzudecken; bei rein sequentiellem Code als nicht zutreffend vermerken.",
+      "schwere": "hoch",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-17",
+      "kriterium": "Plattformabhängigkeiten sind behandelt und dokumentiert: keine fest verdrahteten Pfade, Pfadtrenner, Zeilenenden, Shell-Annahmen oder Groß-/Kleinschreibungs-Annahmen; die unterstützten Betriebssysteme und Laufzeitversionen sind angegeben und werden getestet.",
+      "warum": "Funktioniert die Software nur auf dem Rechner des Autors, ist sie für andere Nutzende fehlerhaft, obwohl sie als portabel erscheint.",
+      "pruefung": "Per Suche nach absoluten Pfaden (/Users/, C:\\, /home/), hartkodierten / oder \\ in Pfaden, plattformspezifischen Befehlen (bash, open, cmd) suchen; README auf Angaben zu Betriebssystemen und Versionen prüfen; CI-Matrix (strategy.matrix mit mehreren Betriebssystemen und Laufzeitversionen) prüfen oder Tests auf einem zweiten System ausführen.",
+      "schwere": "hoch",
+      "quellen": ["Q5", "Q1"]
+    },
+    {
+      "id": "BUG-18",
+      "kriterium": "Abhängigkeiten sind in einer Manifest-/Lock-Datei vollständig und mit Versionsangaben deklariert, und weder das Projekt noch seine Abhängigkeiten haben bekannte ungepatchte Schwachstellen.",
+      "warum": "Fehlende oder veraltete Abhängigkeiten verursachen Installationsfehler und bekannte Sicherheitslücken.",
+      "pruefung": "Manifest (package.json, requirements.txt/pyproject.toml, Cargo.toml, go.mod usw.) und Lock-Datei gegen die tatsächlichen Importe abgleichen; Prüfwerkzeug ausführen (npm audit, pip-audit, cargo audit, govulncheck, osv-scanner); Treffer mittlerer oder höherer Schwere auflisten; Build-Abhängigkeiten sind auf Versionen oder Hashes festgelegt.",
+      "schwere": "hoch",
+      "quellen": ["Q2", "Q1"]
+    },
+    {
+      "id": "BUG-19",
+      "kriterium": "Das Repository enthält keinen toten Code: keine ungenutzten Funktionen, Imports, Variablen, Dateien, auskommentierten Codeblöcke oder unerreichbaren Zweige, und keine eingecheckten Build-Artefakte oder Binärdateien ohne Quelle.",
+      "warum": "Toter Code verschleiert die Logik, enthält unbemerkt Fehler und eingecheckte Binärdateien sind nicht prüfbar und können veraltet sein.",
+      "pruefung": "Werkzeuge für ungenutzten Code ausführen (z. B. vulture, knip/ts-prune, staticcheck/unused, cargo udeps, ruff F401/F841); Suche nach großen auskommentierten Blöcken; Dateien, die nirgends referenziert sind, sichten; mit git ls-files nach .class, .pyc, .o, .exe, .dll, .so, node_modules, dist/ und build/ suchen.",
+      "schwere": "niedrig",
+      "quellen": ["Q2"]
+    },
+    {
+      "id": "BUG-20",
+      "kriterium": "Im Code gibt es keine offenen Markierungen für bekannte Defekte (FIXME, XXX, HACK, TODO: broken, Debug-Ausgaben, Platzhalter-Implementierungen wie not implemented) in ausgelieferten Pfaden; verbleibende bekannte Einschränkungen sind dokumentiert.",
+      "warum": "Solche Markierungen zeigen unfertige Funktionen, die als fertig erscheinen und zu Fehlverhalten führen.",
+      "pruefung": "Suche nach FIXME, XXX, HACK, TODO, NotImplemented, unimplemented!, panic(\"todo\"), console.log, print( und Debugger-Anweisungen; Treffer in produktivem Code bewerten; offene Punkte mit Issue oder Hinweis in README/CHANGELOG vergleichen.",
+      "schwere": "niedrig",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-21",
+      "kriterium": "Es gibt einen dokumentierten Weg, Fehler zu melden (Issue-Tracker aktiviert, Hinweis in README/CONTRIBUTING oder Issue-Vorlage), und bekannte Fehler sind in einer öffentlichen Liste oder in den Release-Hinweisen aufgeführt.",
+      "warum": "Nutzende müssen Fehler melden können, und Transparenz über bekannte Fehler vermeidet Fehlinformation.",
+      "pruefung": "Prüfen, ob Issues aktiviert sind, ob .github/ISSUE_TEMPLATE oder ein Hinweis in README/CONTRIBUTING existiert; offene Issues auf unbeantwortete Fehlerberichte sichten; CHANGELOG/Release-Notes auf Fehlerbehebungen und bekannte Einschränkungen prüfen.",
+      "schwere": "niedrig",
+      "quellen": ["Q1"]
+    },
+    {
+      "id": "BUG-22",
+      "kriterium": "Der Release-Stand entspricht dem getesteten Stand: Versionsnummer, Changelog und tatsächlicher Code stimmen überein, der Arbeitsbaum ist sauber und das Release-Artefakt (Paket, Build) startet und besteht einen Smoke-Test.",
+      "warum": "Pakete, die vom getesteten Quellstand abweichen (fehlende Dateien, falsche Version), sind eine häufige Ursache für Fehler erst nach dem Release.",
+      "pruefung": "git status auf unversionierte Änderungen prüfen; Paket lokal erzeugen (z. B. npm pack, python -m build, cargo package) und dessen Inhalt auf fehlende oder überflüssige Dateien prüfen; Paket in einer frischen Umgebung installieren und starten; Version in Manifest, Tag und CHANGELOG vergleichen.",
+      "schwere": "mittel",
+      "quellen": ["Q1", "Q2"]
+    }
+  ]
+}
