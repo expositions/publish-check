@@ -21,6 +21,7 @@ const DONE = ['fertig', 'uebersprungen'];
 const FAILED = ['fehler', 'abgebrochen'];
 const PENDING = ['offen', 'nachbessern'];
 const MAX_RUNS_SAVED = 50;
+const warn = (msg, e) => { process.stderr.write(`publish-check: ${msg}${e ? `: ${e.message || e}` : ''}\n`); return `${msg}${e ? ` (${short(e.message || String(e), 160)})` : ''}`; };
 const short = (v, n = 400) => { const s = typeof v === 'string' ? v : JSON.stringify(v ?? ''); return s.length > n ? s.slice(0, n) + ' …' : s; };
 
 // model/effort/turn budget per mode and stage
@@ -90,7 +91,7 @@ export class Studio extends EventEmitter {
       if (e.code === 'ENOENT') return;
       // keep the broken file for inspection instead of silently overwriting it
       const aside = `${this.stateFile}.defekt-${Date.now()}`;
-      try { fs.renameSync(this.stateFile, aside); } catch {}
+      try { fs.renameSync(this.stateFile, aside); } catch (e2) { warn('Defekte Zustandsdatei konnte nicht beiseitegelegt werden', e2); }
       process.stderr.write(`publish-check: Zustandsdatei unlesbar, beiseitegelegt als ${aside}\n`);
       return;
     }
@@ -160,7 +161,11 @@ export class Studio extends EventEmitter {
         },
       })),
     };
-    for (const a of run.bereiche) if (a.stufen.recherche.status === 'uebersprungen') this.loadChecklistInfo(run, a);
+    for (const a of run.bereiche) {
+      if (a.stufen.recherche.status !== 'uebersprungen') continue;
+      const w = this.loadChecklistInfo(run, a);
+      if (w) a.stufen.recherche.hinweis = [a.stufen.recherche.hinweis, w].filter(Boolean).join(' · ');
+    }
     this.runs.set(id, run);
     this.order.unshift(id);
     this.push(run);
@@ -168,11 +173,13 @@ export class Studio extends EventEmitter {
     return run;
   }
 
+  /** Reads point counts of the area's checklist for the UI. Returns a warning text on failure ('' = ok). */
   loadChecklistInfo(run, a) {
     try {
       const l = readJson(paths(run.out, a.slug).liste);
       a.checkliste = { punkte: l.punkte.length, geprueft: pointsFor(l, run.modus).length, stand: l.stand, quellen: l.quellen.length };
-    } catch {}
+      return '';
+    } catch (e) { return warn(`Checklisten-Info für „${a.titel || a.slug}“ nicht lesbar`, e); }
   }
 
   activeCount() { return this.tasks.size; }
@@ -205,7 +212,7 @@ export class Studio extends EventEmitter {
       const b = readJson(paths(run.out, a.slug).befund);
       const items = [...(b.ergebnisse || []).filter((r) => ['mangel', 'unklar'].includes(r?.status)), ...(Array.isArray(b.zusatzbefunde) ? b.zusatzbefunde : [])];
       return run.modus === 'schnell' ? items.some((r) => r?.schwere === 'kritisch') : items.length > 0;
-    } catch { return false; }
+    } catch (e) { warn(`Befund für „${a.slug}“ nicht lesbar, Gegenprüfung entfällt`, e); return false; }
   }
 
   makeTask(run, a, stage) {
@@ -263,7 +270,7 @@ export class Studio extends EventEmitter {
     if (FAILED.includes(status)) {
       // an invalid or half-written result must not show up in the report as if the stage had passed
       const f = this.stageFile(run, a, t.stage);
-      try { if (fs.existsSync(f)) fs.renameSync(f, f.replace(/\.json$/, '.ungueltig.json')); } catch {}
+      try { if (fs.existsSync(f)) fs.renameSync(f, f.replace(/\.json$/, '.ungueltig.json')); } catch (e) { warn(`Ungültige Ergebnisdatei ${f} konnte nicht umbenannt werden`, e); }
     }
     Object.assign(st, { status, endedAt: Date.now(), aktivitaet: '' }, extra);
     this.log(run.id, a.slug, t.stage, { kind: 'result', status, text: extra.hinweis || status });
@@ -294,15 +301,18 @@ export class Studio extends EventEmitter {
   }
   stageFile(run, a, stage) { const p = paths(run.out, a.slug); return { recherche: p.liste, pruefung: p.befund, gegenpruefung: p.verifikation }[stage]; }
 
-  /** Applies a validated stage result to the live state. */
+  /** Applies a validated stage result to the live state. Returns warnings for the stage's hinweis (empty = none). */
   accept(run, a, stage) {
+    const w = [];
     if (stage === 'recherche') {
-      try { rememberChecklist(a.slug, run.out); } catch {}
-      this.loadChecklistInfo(run, a);
+      try { rememberChecklist(a.slug, run.out); } catch (e) { w.push(warn('Checkliste konnte nicht in der Bibliothek gemerkt werden', e)); }
+      w.push(this.loadChecklistInfo(run, a));
     }
-    if (stage === 'pruefung') this.applyFindings(run, a);
+    if (stage === 'pruefung') w.push(this.applyFindings(run, a));
     if (stage === 'gegenpruefung') this.applyVerification(run, a);
+    return w.filter(Boolean);
   }
+  static joinHinweis(...parts) { return parts.flat().filter(Boolean).join(' · '); }
 
   /** Subagent reports its file is written. Validates and advances. */
   done(taskId, { abgebrochen = false, hinweis = '' } = {}) {
@@ -322,8 +332,8 @@ export class Studio extends EventEmitter {
       this.push(run);
       return `Die Datei ist noch nicht gültig. Korrigiere bitte:\n- ${errs.join('\n- ')}\nDanach pc_done erneut aufrufen.`;
     }
-    this.accept(run, a, t.stage);
-    this.endTask(t, 'fertig', { fehler: undefined, hinweis: hinweis ? short(hinweis, 200) : '' });
+    const warnings = this.accept(run, a, t.stage);
+    this.endTask(t, 'fertig', { fehler: undefined, hinweis: Studio.joinHinweis(hinweis ? short(hinweis, 200) : '', warnings) });
     return 'Danke, Ergebnis gespeichert. Beende dich jetzt.';
   }
 
@@ -337,8 +347,8 @@ export class Studio extends EventEmitter {
     if (run.status !== 'laeuft') return this.endTask(t, 'abgebrochen', { hinweis: 'vom Nutzer gestoppt' });
     const errs = this.check(run, a, t.stage);
     if (!errs.length) {
-      this.accept(run, a, t.stage);
-      return this.endTask(t, 'fertig', { fehler: undefined, hinweis: 'ohne pc_done beendet, Ergebnisdatei gültig' });
+      const warnings = this.accept(run, a, t.stage);
+      return this.endTask(t, 'fertig', { fehler: undefined, hinweis: Studio.joinHinweis('ohne pc_done beendet, Ergebnisdatei gültig', warnings) });
     }
     const st = a.stufen[t.stage];
     if (fs.existsSync(this.stageFile(run, a, t.stage)) && (st.versuche || 1) < 2) {
@@ -367,12 +377,14 @@ export class Studio extends EventEmitter {
     a.zaehler = z;
     a.zusammenfassung = typeof b.zusammenfassung === 'string' ? b.zusammenfassung : '';
     let punkte = new Map();
-    try { punkte = new Map(readJson(paths(run.out, a.slug).liste).punkte.map((p) => [p.id, p])); } catch {}
+    let hinweis = '';
+    try { punkte = new Map(readJson(paths(run.out, a.slug).liste).punkte.map((p) => [p.id, p])); } catch (e) { hinweis = warn('Checkliste nicht lesbar, Kriterientexte fehlen in den Befunden', e); }
     a.maengel = [
       ...b.ergebnisse.filter((r) => ['mangel', 'unklar'].includes(r?.status)).map((r) => ({ id: r.id, status: r.status, schwere: r.schwere, kriterium: punkte.get(r.id)?.kriterium || '', befund: r.befund, empfehlung: r.empfehlung, belege: r.belege || [], urteil: 'ungeprueft' })),
       ...(b.zusatzbefunde || []).map((r, i) => ({ id: `Z-${i + 1}`, status: 'mangel', zusatz: true, schwere: r.schwere, kriterium: r.titel, befund: r.befund, empfehlung: r.empfehlung, belege: r.belege || [], urteil: 'ungeprueft' })),
     ];
     this.updateAmpel(a);
+    return hinweis;
   }
   applyVerification(run, a) {
     const v = readJson(paths(run.out, a.slug).verifikation);
@@ -485,7 +497,7 @@ export class Studio extends EventEmitter {
     const i = Math.min(STAGES.indexOf(stage), firstOpen < 0 ? STAGES.length : firstOpen);
     for (const s of STAGES.slice(i)) {
       a.stufen[s] = { status: 'offen' };
-      try { fs.rmSync(this.stageFile(r, a, s), { force: true }); } catch {}
+      try { fs.rmSync(this.stageFile(r, a, s), { force: true }); } catch (e) { warn(`Alte Ergebnisdatei für „${a.slug}/${s}“ nicht gelöscht`, e); }
     }
     if (i <= 1) { a.maengel = []; a.ampel = null; a.zaehler = null; a.zusammenfassung = ''; }
     else { for (const m of a.maengel) { m.urteil = 'ungeprueft'; delete m.begruendung; } this.updateAmpel(a); }

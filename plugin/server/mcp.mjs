@@ -9,6 +9,7 @@ import { createHub } from './hub.mjs';
 import { Studio } from './studio.mjs';
 import { portFile, writePrivate } from './portfile.mjs';
 import { DEFAULT_AREAS } from '../scripts/pc.mjs';
+import { nodeVersionProblem, validateCommand, validateToolArgs } from './validate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8')).version; } catch { return '0.0.0'; } })();
@@ -16,6 +17,10 @@ const VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT,
 const envOk = (v) => v && !v.includes('${');
 const PROJECT = envOk(process.env.CLAUDE_PROJECT_DIR) ? process.env.CLAUDE_PROJECT_DIR : process.cwd();
 const log = (...a) => process.stderr.write(a.join(' ') + '\n');
+
+// Too old Node: warn on stderr and in every tool answer, but keep running as far as possible.
+const NODE_WARNUNG = nodeVersionProblem();
+if (NODE_WARNUNG) log(`WARNUNG: ${NODE_WARNUNG}`);
 
 // never let one bad request or timer take the whole server (and the running check) down
 process.on('uncaughtException', (e) => log('Unerwarteter Fehler:', e?.stack || e));
@@ -29,12 +34,13 @@ const hub = createHub({
   token: TOKEN,
   resolveFile: (rel) => studio.resolveFile(rel),
   snapshot: () => ({ ...studio.snapshot(), projekt: PROJECT, bereichsVorlagen: Object.entries(DEFAULT_AREAS).map(([slug, a]) => ({ slug, titel: a.titel })) }),
-  onCommand: async (m) => {
+  onCommand: async (raw) => {
+    const m = validateCommand(raw);
     switch (m.cmd) {
       case 'start': { const r = studio.start({ ziel: m.ziel, bereiche: m.bereiche, modus: m.modus, neu: !!m.neu }); return { id: r.id, dispatcher: studio.dispatcherOnline() }; }
       case 'stop': return studio.stop(m.id);
       case 'retry': return studio.retry(m.id, m.area, m.stage);
-      case 'send': return studio.send(m.id, m.area, String(m.text || '').slice(0, 4000));
+      case 'send': return studio.send(m.id, m.area, m.text);
       case 'remove': return studio.remove(m.id);
       case 'maxParallel': return studio.setMaxParallel(m.value);
       case 'getLog': return { events: studio.getLog(m.id, m.area, m.stage) };
@@ -64,10 +70,10 @@ function openBrowser() {
   if (opened || !UI_URL || process.env.PUBLISH_CHECK_NO_BROWSER) return;
   opened = true;
   const [cmd, args] = process.platform === 'darwin' ? ['open', [UI_URL]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', UI_URL]] : ['xdg-open', [UI_URL]];
-  try { spawn(cmd, args, { stdio: 'ignore', detached: true }).unref(); } catch {}
+  try { spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', (e) => log('Browser nicht geöffnet:', e.message)).unref(); } catch (e) { log('Browser nicht geöffnet:', e.message); }
 }
 
-const text = (t) => ({ content: [{ type: 'text', text: t }] });
+const text = (t) => ({ content: [{ type: 'text', text: NODE_WARNUNG ? `WARNUNG: ${NODE_WARNUNG}\n${t}` : t }] });
 const TOOLS = [
   {
     name: 'pc_start',
@@ -116,7 +122,7 @@ async function handle(msg) {
     else if (method === 'tools/call') {
       const tool = TOOLS.find((t) => t.name === params?.name);
       if (!tool) throw Object.assign(new Error(`Unbekanntes Tool ${params?.name}`), { code: -32602 });
-      try { result = await tool.run(params.arguments || {}); } catch (e) { result = { content: [{ type: 'text', text: `Fehler: ${e.message}` }], isError: true }; }
+      try { result = await tool.run(validateToolArgs(tool.name, params.arguments)); } catch (e) { result = { content: [{ type: 'text', text: `Fehler: ${e.message}` }], isError: true }; }
     } else if (method === 'resources/list') result = { resources: [] };
     else if (method === 'prompts/list') result = { prompts: [] };
     else throw Object.assign(new Error(`Methode nicht unterstützt: ${method}`), { code: -32601 });
