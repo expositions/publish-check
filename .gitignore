@@ -1,0 +1,4 @@
+node_modules/
+veroeffentlichungscheck/
+.DS_Store
+*.log
