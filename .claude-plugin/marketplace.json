@@ -1,0 +1,16 @@
+{
+  "name": "publish-check",
+  "owner": { "name": "expositions", "url": "https://github.com/expositions" },
+  "description": "Veröffentlichungscheck für Software mit Subagenten-Pipeline.",
+  "plugins": [
+    {
+      "name": "publish-check",
+      "source": "./plugin",
+      "description": "Checklisten recherchieren, Software prüfen, Mängelliste erstellen.",
+      "version": "0.3.0",
+      "license": "MIT",
+      "homepage": "https://github.com/expositions/publish-check",
+      "repository": "https://github.com/expositions/publish-check"
+    }
+  ]
+}
