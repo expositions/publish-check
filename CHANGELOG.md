@@ -2,6 +2,21 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/).
 
+## [0.3.1] – 2026-11-28
+
+Korrekturen aus dem Selbst-Check.
+
+### Behoben
+- Fehler werden nicht mehr still verschluckt, sondern gemeldet bzw. als Warnung im Lauf ausgewiesen.
+- Plugin und CLI prüfen die Node-Version und brechen bei Node < 22 mit einer klaren Meldung ab.
+- Strengere Prüfung von Eingaben.
+
+### Geändert
+- Die Prüfaufträge verlangen ausdrücklich, Datenflüsse und zerstörerische Operationen zu prüfen.
+
+### Dokumentation
+- README: Schnellstart „Erster Check in 5 Minuten“; Grenzen um Datenflüsse und zerstörerische Operationen ergänzt.
+
 ## [0.3.0] – 2026-11-28
 
 ### Sicherheit

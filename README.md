@@ -16,8 +16,24 @@ Ein Plugin für [Claude Code](https://docs.claude.com/en/docs/claude-code), das 
 ## Voraussetzungen
 
 - Claude Code
-- Node.js ≥ 22 als `node` im Suchpfad (keine npm-Pakete nötig)
+- Node.js ≥ 22 als `node` im Suchpfad (keine npm-Pakete nötig). Bei älterem Node brechen Plugin und CLI mit einer Meldung ab, die die gefundene und die nötige Version nennt.
 - Entwickelt und getestet unter macOS. Linux und Windows sind vorgesehen (Pfade, Browser-Start), aber noch nicht im Alltag erprobt.
+
+## Erster Check in 5 Minuten
+
+1. Voraussetzungen prüfen: Claude Code ist installiert, und `node --version` zeigt `v22` oder höher.
+2. Plugin installieren, im Terminal:
+   ```sh
+   claude plugin marketplace add expositions/publish-check
+   claude plugin install publish-check@publish-check
+   ```
+   Alternativ in Claude Code: `/plugin marketplace add expositions/publish-check`, danach `/plugin install publish-check@publish-check`.
+3. Claude Code im eigenen Projektordner (neu) starten: `cd ~/Code/mein-projekt && claude`.
+4. In Claude Code eingeben: `/publish-check:pruefen oberfläche`. Die Oberfläche öffnet sich im Browser.
+5. In der Oberfläche den Projektordner wählen, Modus „Schnell“ einstellen und „Check starten“ klicken.
+6. Ergebnis: Jeder Bereich bekommt eine Ampel (grün, gelb, rot), die Mängel erscheinen rechts. Die vollständige Mängelliste liegt danach unter `veroeffentlichungscheck/MAENGELLISTE.md` im Projektordner.
+
+Ein Schnell-Check mit allen 9 Bereichen dauert nach unseren Erfahrungen einige Minuten und verbraucht Nutzungskontingent (bei API-Abrechnung grob 3 $, siehe oben).
 
 ## Installation
 
@@ -52,7 +68,7 @@ Ergebnis: Claude Code nennt am Ende die Zahl der Mängel nach Schwere, die drei 
 
 | Ort | Inhalt |
 |---|---|
-| `<Zielordner>/veroeffentlichungscheck/` | Checklisten, Befunde, Gegenprüfung, Inventar, `MAENGELLISTE.md`, `bericht.html`, `ergebnis.json`. Enthält eine eigene `.gitignore` (`*`), landet also nicht im Repo. |
+| `<Zielordner>/veroeffentlichungscheck/` | Checklisten, Befunde, Gegenprüfung, Inventar, `MAENGELLISTE.md`, `bericht.html`, `ergebnis.json`. Enthält eine eigene `.gitignore` (`*`), landet also nicht im Repo. Ein neuer Lauf auf denselben Ordner ersetzt Befunde und Mängelliste des vorigen Laufs – zum Aufheben vorher kopieren. |
 | `~/.publish-check/laeufe.json` | Stand der letzten 50 Prüfläufe für die Oberfläche (nur für dich lesbar) |
 | `~/.publish-check/checklisten/` | selbst recherchierte Checklisten; sie haben Vorrang vor den mitgelieferten |
 | `~/.publish-check/ports/` | Port und Zugangsschlüssel des laufenden Servers (nur für dich lesbar, wird beim Beenden gelöscht) |
@@ -69,6 +85,7 @@ Die Live-Oberfläche lauscht nur auf `127.0.0.1`. Ihre Adresse enthält einen zu
 - Visuelle Prüfungen (Kontraste, Tastaturbedienung) erfolgen anhand des Codes, nicht im laufenden Browser.
 - Die Subagenten lesen das geprüfte Projekt und dürfen prüfende Befehle ausführen (z. B. vorhandene Tests). Text im Projekt kann versuchen, sie zu manipulieren (Prompt-Injection). Prüfe fremde Projekte nur mit den üblichen Berechtigungsabfragen von Claude Code, nicht im Modus „alles erlauben“.
 - Im Schnellmodus sind nur kritische Befunde gegengeprüft; die Mängelliste sagt das.
+- Fehler in Datenflüssen und zerstörerischen Operationen erkennt der Check nicht zuverlässig. In einem Testprojekt wurden übersehen, dass Daten über einen gesetzten HTTP-Proxy liefen und dass beim Schließen einer IMAP-Verbindung Nachrichten endgültig gelöscht wurden. Die Prüfaufträge verlangen diese Prüfung inzwischen ausdrücklich; ein Code-Review ersetzt das nicht.
 
 ## Deinstallation
 
@@ -77,7 +94,7 @@ Plugin in Claude Code über `/plugin` entfernen. Danach `~/.publish-check/` und 
 ## Entwicklung
 
 ```sh
-npm test                                  # node:test, keine Abhängigkeiten
+npm test                                  # node:test, keine Abhängigkeiten; läuft lokal (es gibt bewusst keine CI)
 node plugin/scripts/pc.mjs                # CLI: init, prompt, pruefe-liste, pruefe-befund, merken, bericht, bibliothek
 claude plugin validate ./plugin && claude plugin validate .
 ```

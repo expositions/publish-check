@@ -1,14 +1,21 @@
 {
   "name": "publish-check",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Veröffentlichungscheck für Software als Claude-Code-Plugin (Tests und Metadaten des Repositorys).",
   "private": true,
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/expositions/publish-check",
-  "repository": { "type": "git", "url": "git+https://github.com/expositions/publish-check.git" },
-  "bugs": { "url": "https://github.com/expositions/publish-check/issues" },
-  "engines": { "node": ">=22" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/expositions/publish-check.git"
+  },
+  "bugs": {
+    "url": "https://github.com/expositions/publish-check/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test"
   }
